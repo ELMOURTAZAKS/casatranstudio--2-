@@ -139,8 +139,8 @@ export const FleetPage: React.FC = () => {
     setLoading(true);
     try {
       const [busesRes, depotsRes] = await Promise.all([
-        fetch(apiUrl('/api/v1/fleet/buses')),
-        fetch(apiUrl('/api/v1/depots')),
+        authFetch('/api/v1/fleet/buses'),
+        authFetch('/api/v1/depots'),
       ]);
       if (busesRes.ok) {
         const data = (await busesRes.json()) as FleetBusRow[];
@@ -160,7 +160,7 @@ export const FleetPage: React.FC = () => {
   const fetchBusHistory = useCallback(async (busId: string) => {
     setLoadingHistory(true);
     try {
-      const res = await fetch(apiUrl(`/api/v1/fleet/history/${encodeURIComponent(busId)}`));
+      const res = await authFetch(`/api/v1/fleet/history/${encodeURIComponent(busId)}`);
       if (res.ok) {
         setHistory((await res.json()) as BusHistoryRow[]);
       }

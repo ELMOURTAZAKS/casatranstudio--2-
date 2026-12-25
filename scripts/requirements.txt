@@ -1,0 +1,15 @@
+# Casabus Transit Studio — Python bridge script dependencies
+#
+# Install with:
+#   pip install -r scripts/requirements.txt
+#
+# traci and sumolib are NOT listed here — they are provided by SUMO 1.19+ itself.
+# After installing SUMO, add its tools directory to PYTHONPATH:
+#   export SUMO_TOOLS=/usr/share/sumo/tools
+#   export PYTHONPATH=$PYTHONPATH:$SUMO_TOOLS
+
+# MQTT transport (required for --mode mqtt)
+paho-mqtt>=1.6
+
+# WebSocket transport (required for --mode ws)
+websockets>=12.0

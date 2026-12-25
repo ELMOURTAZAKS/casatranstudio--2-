@@ -40,7 +40,7 @@ export const IncidentsPage: React.FC = () => {
   const loadIncidents = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/v1/incidents'));
+      const res = await authFetch('/api/v1/incidents');
       if (res.ok) {
         const data = (await res.json()) as {
           presets: CorridorPreset[];

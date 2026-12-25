@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Download, RotateCcw, Upload, Cable, CheckCircle2, AlertCircle, Database, Trash2, RefreshCw, Play, Square } from 'lucide-react';
+import { Download, RotateCcw, Upload, Cable, CheckCircle2, AlertCircle, AlertTriangle, Database, Trash2, RefreshCw, Play, Square } from 'lucide-react';
 import { apiUrl } from '../lib/apiConfig';
 import { authFetch } from '../lib/firebase';
-import type { SimSourceMode, TraciBridgeStatus, TransitRoute } from '../shared/types';
+import type { SimSourceMode, TraciBridgeStatus, TrafficScenario, TransitRoute } from '../shared/types';
 import { formatSec } from './BusInspectorDrawer';
 
 interface EmbeddedSumoStatus {
@@ -20,6 +20,7 @@ interface GtfsSumoStudioViewProps {
   gtfsSourceName: string;
   sourceMode: SimSourceMode;
   traciStatus: TraciBridgeStatus;
+  trafficScenario: TrafficScenario;
   runHistory?: any[];
   onSetSourceMode: (mode: SimSourceMode) => void;
   onGtfsUpdated: () => Promise<void>;
@@ -50,6 +51,7 @@ export const GtfsSumoStudioView: React.FC<GtfsSumoStudioViewProps> = ({
   gtfsSourceName,
   sourceMode,
   traciStatus,
+  trafficScenario,
   runHistory = [],
   onSetSourceMode,
   onGtfsUpdated,
@@ -107,7 +109,7 @@ export const GtfsSumoStudioView: React.FC<GtfsSumoStudioViewProps> = ({
     setLoadingHistory(true);
     try {
       const [runsRes, statusRes] = await Promise.all([
-        fetch(apiUrl('/api/v1/telemetry/runs')),
+        authFetch('/api/v1/telemetry/runs'),
         fetch(apiUrl('/api/v1/telemetry/status')),
       ]);
       if (runsRes.ok) {
@@ -154,7 +156,7 @@ export const GtfsSumoStudioView: React.FC<GtfsSumoStudioViewProps> = ({
     const id = window.setInterval(() => {
       void fetchBackendHistory();
       void fetchSumoStatus();
-    }, 5000);
+    }, 3000);
     return () => window.clearInterval(id);
   }, [fetchBackendHistory, fetchSumoStatus]);
 
@@ -409,18 +411,28 @@ export const GtfsSumoStudioView: React.FC<GtfsSumoStudioViewProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  SUMO-Graph Engine
+                  Internal Physics (Standalone)
                 </button>
                 <button
                   type="button"
                   onClick={() => onSetSourceMode('EXTERNAL_TRACI')}
-                  className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  disabled={sourceMode === 'INTERNAL_PHYSICS' && !traciStatus.connected}
+                  title={
+                    sourceMode === 'INTERNAL_PHYSICS' && !traciStatus.connected
+                      ? 'Connect the SUMO bridge first (python scripts/traci_mqtt_bridge.py ...)'
+                      : undefined
+                  }
+                  className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
                     sourceMode === 'EXTERNAL_TRACI'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white text-slate-900 shadow-sm cursor-pointer'
+                      : !traciStatus.connected
+                      ? 'cursor-not-allowed opacity-50 text-slate-400'
+                      : 'cursor-pointer text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  External SUMO TraCI
+                  {traciStatus.connected
+                    ? `SUMO TraCI Bridge (${traciStatus.mappedVehicles} vehicles)`
+                    : 'SUMO TraCI Bridge'}
                 </button>
               </div>
             </div>
@@ -508,6 +520,21 @@ export const GtfsSumoStudioView: React.FC<GtfsSumoStudioViewProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Task 8.4: Scenario out-of-sync warning badge */}
+            {sourceMode === 'EXTERNAL_TRACI' &&
+              traciStatus.syncedScenario !== undefined &&
+              traciStatus.syncedScenario !== trafficScenario && (
+                <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-600" />
+                  <span>
+                    Scenario out of sync: SUMO running{' '}
+                    <strong className="font-semibold">{traciStatus.syncedScenario}</strong>, console
+                    set to{' '}
+                    <strong className="font-semibold">{trafficScenario}</strong>
+                  </span>
+                </div>
+              )}
 
             <div className="mt-3 rounded-lg border border-slate-200 bg-slate-900 p-3 text-[11px] text-slate-200 font-mono overflow-x-auto space-y-1">
               <div>netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --connection-files=casabus.con.xml --proj.utm=true --junctions.join=true --junctions.join-dist=25 -o casabus.net.xml</div>

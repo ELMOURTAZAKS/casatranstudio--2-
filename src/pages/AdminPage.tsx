@@ -35,8 +35,8 @@ export const AdminPage: React.FC = () => {
     setLoading(true);
     try {
       const [depotsRes, auditsRes] = await Promise.all([
-        fetch(apiUrl('/api/v1/depots')),
-        fetch(apiUrl('/api/v1/telemetry/audit-logs')),
+        authFetch('/api/v1/depots'),
+        authFetch('/api/v1/telemetry/audit-logs'),
       ]);
       if (depotsRes.ok) setDepots(await depotsRes.json());
       if (auditsRes.ok) setAudits(await auditsRes.json());

@@ -28,6 +28,11 @@ services:
       - "27018:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
   mosquitto:
@@ -74,7 +79,7 @@ services:
       FIREBASE_JWK_SET_URI: ${FIREBASE_JWK_SET_URI:-}
       VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
       SIMULATOR_WORKER_URL: http://simulator:3001
-      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-}
+      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-casabus-internal-dev-token-change-in-prod}
     ports:
       - "8080:8080"
     restart: unless-stopped
@@ -82,7 +87,7 @@ services:
       postgres:
         condition: service_healthy
       mongodb:
-        condition: service_started
+        condition: service_healthy
       mosquitto:
         condition: service_started
       ml_service:
@@ -98,7 +103,7 @@ services:
       MQTT_BROKER_URL: mqtt://mosquitto:1883
       ML_SERVICE_URL: http://ml_service:8000
       DISABLE_AUTO_FASTAPI: "1"
-      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-}
+      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-casabus-internal-dev-token-change-in-prod}
     ports:
       - "3001:3001"
     restart: unless-stopped

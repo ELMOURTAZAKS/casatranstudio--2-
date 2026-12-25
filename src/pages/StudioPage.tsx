@@ -132,6 +132,7 @@ export const StudioPage: React.FC = () => {
         gtfsSourceName={snapshot.config.gtfsSourceName}
         sourceMode={snapshot.config.sourceMode}
         traciStatus={snapshot.traciStatus}
+        trafficScenario={snapshot.config.trafficScenario}
         runHistory={runHistory}
         onSetSourceMode={(mode) => void setSourceMode(mode)}
         onGtfsUpdated={refreshSnapshot}

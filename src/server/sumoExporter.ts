@@ -267,7 +267,7 @@ export function generateSumoBundle(
   const traciBridgePy = `"""
 Casabus Transit Studio — Bidirectional 96-Bus Looping SUMO TraCI Bridge (WGS84 -> UTM 29N)
 Usage:
-  1. netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --proj.utm=true --junctions.join=true --junctions.join-dist=25 -o casabus.net.xml
+  1. netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --proj.utm=true --junctions.join=true --junctions.join-dist=5 --geometry.remove=false -o casabus.net.xml
   2. pip install traci sumolib websockets
   3. python3 traci_bridge.py --ws ws://localhost:3000/ws/traci --cfg casabus_traci.sumocfg --net casabus.net.xml --fleet casabus_fleet.json
 """
@@ -466,12 +466,12 @@ if __name__ == "__main__":
 
   const runSh = `#!/usr/bin/env bash
 set -e
-netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --connection-files=casabus.con.xml --proj.utm=true --junctions.join=true --junctions.join-dist=25 -o casabus.net.xml
+netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --connection-files=casabus.con.xml --proj.utm=true --junctions.join=true --junctions.join-dist=5 --geometry.remove=false -o casabus.net.xml
 python3 traci_bridge.py --ws ws://localhost:3000/ws/traci --cfg casabus_traci.sumocfg --net casabus.net.xml --fleet casabus_fleet.json
 `;
 
   const runBat = `@echo off
-netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --connection-files=casabus.con.xml --proj.utm=true --junctions.join=true --junctions.join-dist=25 -o casabus.net.xml
+netconvert --node-files=casabus.nod.xml --edge-files=casabus.edg.xml --connection-files=casabus.con.xml --proj.utm=true --junctions.join=true --junctions.join-dist=5 --geometry.remove=false -o casabus.net.xml
 python traci_bridge.py --ws ws://localhost:3000/ws/traci --cfg casabus_traci.sumocfg --net casabus.net.xml --fleet casabus_fleet.json
 `;
 

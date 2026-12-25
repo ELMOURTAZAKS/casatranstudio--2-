@@ -78,9 +78,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
+    // Track previous uid so we skip the /auth/me refetch when Firebase only
+    // refreshes the token (fires onAuthStateChanged every hour). A uid change
+    // means a real sign-in/sign-out event that needs a profile reload.
+    let previousUid: string | null = null;
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
-      void loadProfile(user);
+      const newUid = user?.uid ?? null;
+      if (newUid !== previousUid) {
+        previousUid = newUid;
+        void loadProfile(user);
+      }
     });
     return () => unsubscribe();
   }, [loadProfile]);

@@ -134,7 +134,7 @@ export const PlanningPage: React.FC = () => {
   const fetchOverview = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/v1/planning/routes'));
+      const res = await authFetch('/api/v1/planning/routes');
       if (res.ok) {
         const data = (await res.json()) as PlanningRouteOverview[];
         setRoutes(data);
@@ -149,8 +149,8 @@ export const PlanningPage: React.FC = () => {
     if (!routeId) return;
     setLoadingDetail(true);
     try {
-      const res = await fetch(
-        apiUrl(`/api/v1/planning/routes/${encodeURIComponent(routeId)}?direction=${dir}`)
+      const res = await authFetch(
+        `/api/v1/planning/routes/${encodeURIComponent(routeId)}?direction=${dir}`
       );
       if (res.ok) {
         const data = (await res.json()) as PlanningDetailResponse;
@@ -183,7 +183,7 @@ export const PlanningPage: React.FC = () => {
     }
     setLoadingStopTimes(true);
     try {
-      const res = await fetch(apiUrl(`/api/v1/planning/trips/${encodeURIComponent(tripId)}/stop-times`));
+      const res = await authFetch(`/api/v1/planning/trips/${encodeURIComponent(tripId)}/stop-times`);
       if (res.ok) setStopTimes(await res.json());
     } finally {
       setLoadingStopTimes(false);
@@ -242,8 +242,8 @@ export const PlanningPage: React.FC = () => {
         editTargetFleet,
         detail.assignedBuses.length + detail.reserveBuses.length
       );
-      const res = await fetch(
-        apiUrl(`/api/v1/planning/routes/${encodeURIComponent(selectedRouteId)}/optimize`),
+      const res = await authFetch(
+        `/api/v1/planning/routes/${encodeURIComponent(selectedRouteId)}/optimize`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

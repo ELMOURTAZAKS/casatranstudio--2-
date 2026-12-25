@@ -1,0 +1,316 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Replace `scripts/traci_mqtt_bridge.py` stub with full MQTT+TraCI implementation": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112543
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162131998
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162276589
+      }
+    ],
+    "2.1 Create `scripts/tests/__init__.py` and `scripts/tests/test_bridge_helpers.py`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112700
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162288635
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163216929
+      }
+    ],
+    "3. Checkpoint — run Python tests": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112730
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163241713
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163574966
+      }
+    ],
+    "4.1 Create `src/server/__tests__/sumoExporter.test.ts`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112755
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162293570
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163221605
+      }
+    ],
+    "5.1 Create `src/server/__tests__/simulator.traci.test.ts`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112781
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162299525
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163226885
+      }
+    ],
+    "6. Checkpoint — run TypeScript tests": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112807
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164201670
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164236784
+      }
+    ],
+    "7. Populate `syncedScenario` and `syncedIntensity` in `ingestTraciFrame()`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112833
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164248651
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164707355
+      }
+    ],
+    "8.1 Reduce TraCI status auto-refresh interval from 5 s to 3 s": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112857
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164253809
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164717947
+      }
+    ],
+    "8.2 Update source mode toggle labels": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112880
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165028283
+      }
+    ],
+    "8.3 Disable EXTERNAL_TRACI toggle when bridge is not connected": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112904
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165032898
+      }
+    ],
+    "8.4 Add \"Scenario out of sync\" warning badge": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112932
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165075687
+      }
+    ],
+    "9. Write `docs/SUMO_INTEGRATION.md`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112963
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164262927
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798164713217
+      }
+    ],
+    "10. Final checkpoint — run all tests": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798162112988
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165084924
+      },
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165124335
+      }
+    ],
+    "2. Add Python unit and property tests for bridge helpers": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163217367
+      }
+    ],
+    "4. Add TypeScript unit and property tests for `generateSumoBundle()`": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163221632
+      }
+    ],
+    "5. Add TypeScript tests for simulator TraCI command propagation": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798163226911
+      }
+    ],
+    "8. Update `GtfsSumoStudioView.tsx` Studio page panel": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165075739
+      }
+    ],
+    "2.2 Write property test: speed scaling is always clamped to [1.2, 18.0] m/s": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165449345
+      }
+    ],
+    "2.3 Write property test: incident apply-then-resolve restores base speeds": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165455800
+      }
+    ],
+    "2.4 Write property test: collect_frame_vehicles preserves all vehicle IDs": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165456268
+      }
+    ],
+    "2.5 Write example tests for hold dispatch": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165456648
+      }
+    ],
+    "4.2 Write property test: export bundle always contains all 12 required files": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165457128
+      }
+    ],
+    "4.3 Write property test: generated traci_bridge.py handles all command types": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165457498
+      }
+    ],
+    "4.4 Write property test: fleet manifest contains all live buses": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165457962
+      }
+    ],
+    "5.2 Write property test: applyHold in EXTERNAL_TRACI always enqueues traci:hold": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165458359
+      }
+    ],
+    "5.3 Write property test: incident apply-then-resolve enqueues both commands": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165458785
+      }
+    ],
+    "5.4 Write property test: TraCI connect/disconnect restores INTERNAL_PHYSICS": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165459067
+      }
+    ],
+    "5.5 Write property test: step() in EXTERNAL_TRACI does not move buses": [
+      {
+        "executionId": "58de7613-e6ab-4d06-8ed8-b8fd58b81f50",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798165459459
+      }
+    ]
+  }
+}
