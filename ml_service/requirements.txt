@@ -1,0 +1,30 @@
+# ── Core service runtime ─────────────────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn>=0.32.0
+xgboost>=2.1.0
+numpy>=1.26.0
+pydantic>=2.7.0
+ortools>=9.8.0
+pymongo>=4.7.0
+
+# ── Supporting ML tooling (design §Testing Strategy) ─────────────────────────
+pandas>=2.1.0           # Mongo-sourced training matrices, backtesting metrics
+scikit-learn>=1.4.0     # time-ordered backtesting metrics, calibration checks
+optuna>=3.6.0           # XGBoost hyperparameter search wired into /ml/retrain
+simpy>=4.1.1            # offline discrete-event replay of persisted trajectories
+networkx>=3.3           # direction-aware stop adjacency and terminal traversal
+
+# ── Test infrastructure ───────────────────────────────────────────────────────
+pytest>=8.0.0
+hypothesis>=6.100.0
+pytest-asyncio>=0.23.0  # async endpoint tests
+httpx>=0.27.0           # HTTPX test client for FastAPI (async-safe)
+pytest-cov>=5.0.0       # coverage reports
+
+# ── Static analysis ───────────────────────────────────────────────────────────
+ruff>=0.4.0             # linter / formatter for new pure modules
+mypy>=1.10.0            # strict type-checking for terminal_eta.py, bunching.py
+
+# ── Benchmark / experiment (NOT in the served inference path) ─────────────────
+# lightgbm>=4.3.0       # benchmark-only; uncomment when running comparison experiments
+# mlflow>=2.14.0        # optional retrain-run reporting; not used in inference

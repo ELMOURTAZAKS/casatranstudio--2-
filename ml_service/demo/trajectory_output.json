@@ -1,0 +1,585 @@
+{
+  "meta": {
+    "route_id": "L42",
+    "direction": "OUTBOUND",
+    "stop_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07",
+      "S08",
+      "S09",
+      "S10"
+    ],
+    "target_headway_sec": 300
+  },
+  "scenario_optimizer": {
+    "solver": "OR_TOOLS_CP_SAT",
+    "holds": {
+      "Bus-1": 0,
+      "Bus-2": 30,
+      "Bus-3": 60
+    },
+    "decisions": [
+      {
+        "bus_id": "Bus-1",
+        "recommended_hold_sec": 0,
+        "target_departure_sec": 0,
+        "target_stop_id": "S02",
+        "target_stop_name": "S02",
+        "reason": "Direction leader \u2014 kept moving so trailing buses separate."
+      },
+      {
+        "bus_id": "Bus-2",
+        "recommended_hold_sec": 30,
+        "target_departure_sec": 60,
+        "target_stop_id": "S02",
+        "target_stop_name": "S02",
+        "reason": "Hold 30s at S02 to stagger convoy toward 300s headway."
+      },
+      {
+        "bus_id": "Bus-3",
+        "recommended_hold_sec": 60,
+        "target_departure_sec": 120,
+        "target_stop_id": "S02",
+        "target_stop_name": "S02",
+        "reason": "Hold 60s at S02 to stagger convoy toward 300s headway."
+      }
+    ],
+    "trajectory": [
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 0,
+        "departure_time_sec": 30,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 30,
+        "departure_time_sec": 90,
+        "hold_applied_sec": 30,
+        "headway_to_preceding_sec": 30
+      },
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 60,
+        "departure_time_sec": 150,
+        "hold_applied_sec": 60,
+        "headway_to_preceding_sec": 30
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 150,
+        "departure_time_sec": 180,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 210,
+        "departure_time_sec": 240,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 270,
+        "departure_time_sec": 300,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 270,
+        "departure_time_sec": 300,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 330,
+        "departure_time_sec": 360,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 390,
+        "departure_time_sec": 420,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 450,
+        "departure_time_sec": 480,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 510,
+        "departure_time_sec": 540,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 570,
+        "departure_time_sec": 600,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 590,
+        "departure_time_sec": 620,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 650,
+        "departure_time_sec": 680,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 710,
+        "departure_time_sec": 740,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 750,
+        "departure_time_sec": 780,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 810,
+        "departure_time_sec": 840,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 870,
+        "departure_time_sec": 900,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 875,
+        "departure_time_sec": 905,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 935,
+        "departure_time_sec": 965,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 995,
+        "departure_time_sec": 1025,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1045,
+        "departure_time_sec": 1075,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1105,
+        "departure_time_sec": 1135,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1165,
+        "departure_time_sec": 1195,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1175,
+        "departure_time_sec": 1205,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1235,
+        "departure_time_sec": 1265,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1295,
+        "departure_time_sec": 1325,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1320,
+        "departure_time_sec": 1350,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1380,
+        "departure_time_sec": 1410,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1440,
+        "departure_time_sec": 1470,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 60
+      }
+    ],
+    "kpis": {
+      "corridor_id": "L42|OUTBOUND",
+      "avg_headway_at_terminal_sec": 60.0,
+      "headway_cv_all_stops_pct": 16.2,
+      "total_hold_applied_sec": 90,
+      "hold_events": 2,
+      "terminal_headways": [
+        {
+          "bus_a": "Bus-1",
+          "bus_b": "Bus-2",
+          "headway_sec": 60
+        },
+        {
+          "bus_a": "Bus-2",
+          "bus_b": "Bus-3",
+          "headway_sec": 60
+        }
+      ],
+      "recovery_achieved": false
+    }
+  },
+  "scenario_theoretical": {
+    "solver": "ANALYTICAL",
+    "holds": {
+      "Bus-1": 0,
+      "Bus-2": 270,
+      "Bus-3": 540
+    },
+    "trajectory": [
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 0,
+        "departure_time_sec": 30,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 30,
+        "departure_time_sec": 330,
+        "hold_applied_sec": 270,
+        "headway_to_preceding_sec": 30
+      },
+      {
+        "stop_id": "S01",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 60,
+        "departure_time_sec": 630,
+        "hold_applied_sec": 540,
+        "headway_to_preceding_sec": 30
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 150,
+        "departure_time_sec": 180,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 270,
+        "departure_time_sec": 300,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 450,
+        "departure_time_sec": 480,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 450,
+        "departure_time_sec": 480,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 570,
+        "departure_time_sec": 600,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 590,
+        "departure_time_sec": 620,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S02",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 750,
+        "departure_time_sec": 780,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 750,
+        "departure_time_sec": 780,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 750,
+        "departure_time_sec": 780,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S03",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 870,
+        "departure_time_sec": 900,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 875,
+        "departure_time_sec": 905,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 890,
+        "departure_time_sec": 920,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1045,
+        "departure_time_sec": 1075,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S04",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1050,
+        "departure_time_sec": 1080,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1050,
+        "departure_time_sec": 1080,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1175,
+        "departure_time_sec": 1205,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1175,
+        "departure_time_sec": 1205,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S05",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1190,
+        "departure_time_sec": 1220,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-1",
+        "arrival_time_sec": 1320,
+        "departure_time_sec": 1350,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": null
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1345,
+        "departure_time_sec": 1375,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S06",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1350,
+        "departure_time_sec": 1380,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1475,
+        "departure_time_sec": 1505,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S07",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1475,
+        "departure_time_sec": 1505,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-2",
+        "arrival_time_sec": 1620,
+        "departure_time_sec": 1650,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S08",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1645,
+        "departure_time_sec": 1675,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S09",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1775,
+        "departure_time_sec": 1805,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      },
+      {
+        "stop_id": "S10",
+        "bus_id": "Bus-3",
+        "arrival_time_sec": 1920,
+        "departure_time_sec": 1950,
+        "hold_applied_sec": 0,
+        "headway_to_preceding_sec": 300
+      }
+    ],
+    "kpis": {
+      "corridor_id": "L42|OUTBOUND",
+      "avg_headway_at_terminal_sec": 300.0,
+      "headway_cv_all_stops_pct": 30.4,
+      "total_hold_applied_sec": 810,
+      "hold_events": 2,
+      "terminal_headways": [
+        {
+          "bus_a": "Bus-1",
+          "bus_b": "Bus-2",
+          "headway_sec": 300
+        },
+        {
+          "bus_a": "Bus-2",
+          "bus_b": "Bus-3",
+          "headway_sec": 300
+        }
+      ],
+      "recovery_achieved": true
+    }
+  }
+}

@@ -1,0 +1,129 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: casabus_postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-casabus_db}
+      POSTGRES_USER: ${POSTGRES_USER:-casabus_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_pg}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-casabus_admin} -d ${POSTGRES_DB:-casabus_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: casabus_mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-casabus_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-change_me_local_mongo}
+      MONGO_INITDB_DATABASE: ${MONGODB_DB_NAME:-casabus_db}
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: casabus_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./docker/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_logs:/mosquitto/log
+    restart: unless-stopped
+
+  ml_service:
+    build:
+      context: .
+      dockerfile: docker/ml_service.Dockerfile
+    container_name: casabus_ml
+    environment:
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-casabus_admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me_local_mongo}@mongodb:27017/${MONGODB_DB_NAME:-casabus_db}?authSource=admin
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-casabus_db}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+
+  backend_spring:
+    build:
+      context: .
+      dockerfile: docker/backend-spring.Dockerfile
+    container_name: casabus_spring
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-casabus_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-casabus_admin}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_pg}
+      SPRING_DATA_MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-casabus_admin}:${MONGO_INITDB_ROOT_PASSWORD:-change_me_local_mongo}@mongodb:27017/${MONGODB_DB_NAME:-casabus_db}?authSource=admin
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      ML_SERVICE_URL: http://ml_service:8000
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_JWK_SET_URI: ${FIREBASE_JWK_SET_URI:-}
+      VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+      SIMULATOR_WORKER_URL: http://simulator:3001
+      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+      mosquitto:
+        condition: service_started
+      ml_service:
+        condition: service_started
+
+  simulator:
+    build:
+      context: .
+      dockerfile: docker/simulator.Dockerfile
+    container_name: casabus_simulator
+    environment:
+      SIMULATOR_PORT: 3001
+      MQTT_BROKER_URL: mqtt://mosquitto:1883
+      ML_SERVICE_URL: http://ml_service:8000
+      DISABLE_AUTO_FASTAPI: "1"
+      SIMULATOR_INTERNAL_TOKEN: ${SIMULATOR_INTERNAL_TOKEN:-}
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - ml_service
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        VITE_WS_URL: ${VITE_WS_URL:-}
+    container_name: casabus_frontend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    depends_on:
+      - backend_spring
+      - simulator
+
+volumes:
+  postgres_data:
+  mongo_data:
+  mosquitto_data:
+  mosquitto_logs:
