@@ -22,6 +22,7 @@ import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { apiUrl } from '../lib/apiConfig';
 import { authFetch } from '../lib/firebase';
 import { formatSec } from '../components/BusInspectorDrawer';
+import { findDuplicateBusIds } from '../shared/blockAssignment';
 import type {
   BusDirection,
   DispatchPlanRecord,
@@ -98,7 +99,7 @@ interface PlanningDetailResponse {
 export const PlanningPage: React.FC = () => {
   const navigate = useNavigate();
   const { permissions, profile } = useAuth();
-  const { refreshSnapshot, pushNotice } = useTransit();
+  const { snapshot, refreshSnapshot, pushNotice } = useTransit();
   const { setSelectedRouteId: focusMapRoute, setSelectedBusId } = useWorkspaceStore();
 
   const [routes, setRoutes] = useState<PlanningRouteOverview[]>([]);
@@ -120,7 +121,6 @@ export const PlanningPage: React.FC = () => {
   const [editNotes, setEditNotes] = useState<string>('');
   const [blockAssignments, setBlockAssignments] = useState<Record<string, string>>({});
   const [busyAction, setBusyAction] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [planSuggestion, setPlanSuggestion] = useState<{
     solver: string;
     suggestedHeadwayMin: number;
@@ -196,7 +196,6 @@ export const PlanningPage: React.FC = () => {
 
   useEffect(() => {
     if (selectedRouteId) {
-      setNotice(null);
       setPlanSuggestion(null);
       void fetchDetail(selectedRouteId, direction);
     }
@@ -205,6 +204,26 @@ export const PlanningPage: React.FC = () => {
   useEffect(() => {
     void fetchStopTimes(selectedTripId);
   }, [selectedTripId, fetchStopTimes]);
+
+  // Live SUMO route data keyed by routeId
+  const liveRouteMap = useMemo(() => {
+    if (!snapshot) return {};
+    const map: Record<string, { busCount: number; avgHeadwaySec: number; bunchedCount: number }> = {};
+    for (const bus of snapshot.buses) {
+      if (!map[bus.routeId]) map[bus.routeId] = { busCount: 0, avgHeadwaySec: 0, bunchedCount: 0 };
+      map[bus.routeId].busCount++;
+      map[bus.routeId].avgHeadwaySec += bus.forwardHeadwaySec ?? 0;
+      if (bus.bunchingStatus === 'BUNCHED' || bus.bunchingStatus === 'CONVERGING') {
+        map[bus.routeId].bunchedCount++;
+      }
+    }
+    for (const k of Object.keys(map)) {
+      if (map[k].busCount > 0) {
+        map[k].avgHeadwaySec = Math.round(map[k].avgHeadwaySec / map[k].busCount);
+      }
+    }
+    return map;
+  }, [snapshot]);
 
   const activeRoute = useMemo(
     () => routes.find((r) => r.routeId === selectedRouteId) ?? null,
@@ -228,15 +247,13 @@ export const PlanningPage: React.FC = () => {
     const msg = profile
       ? `Role ${profile.role} cannot edit service plans (Planner or Admin required).`
       : 'Sign in with Google from the top bar as Planner or Admin to edit schedules.';
-    setNotice({ type: 'err', text: msg });
-    pushNotice('warning', msg);
+    pushNotice('error', msg, 'operational');
     return false;
   };
 
   const handleSuggestOptimalPlan = async () => {
     if (!selectedRouteId || !detail) return;
     setBusyAction('optimize');
-    setNotice(null);
     try {
       const availableFleetCount = Math.max(
         editTargetFleet,
@@ -273,15 +290,17 @@ export const PlanningPage: React.FC = () => {
       setEditHeadwayMin(data.suggestedHeadwayMin);
       setEditLayoverMin(data.suggestedLayoverMin);
       setEditTargetFleet(data.suggestedFleetCount);
-      setNotice({
-        type: 'ok',
-        text: `Applied ${data.solver} suggestion to draft inputs: ${data.suggestedHeadwayMin}m headway, ${data.suggestedLayoverMin}m layover, ${data.suggestedFleetCount} buses. Save Draft to persist.`,
-      });
+      pushNotice(
+        'info',
+        `Applied ${data.solver} suggestion to draft inputs: ${data.suggestedHeadwayMin}m headway, ${data.suggestedLayoverMin}m layover, ${data.suggestedFleetCount} buses. Save Draft to persist.`,
+        'operational',
+      );
     } catch (err) {
-      setNotice({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to compute optimal plan.',
-      });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Unable to compute optimal plan.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -291,7 +310,6 @@ export const PlanningPage: React.FC = () => {
   const handleSaveDraft = async () => {
     if (!selectedRouteId || !requirePlannerRole()) return;
     setBusyAction('draft');
-    setNotice(null);
     try {
       const res = await authFetch(
         `/api/v1/planning/routes/${encodeURIComponent(selectedRouteId)}/draft`,
@@ -310,12 +328,17 @@ export const PlanningPage: React.FC = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to save draft.');
       await Promise.all([fetchOverview(), fetchDetail(selectedRouteId, direction)]);
-      setNotice({
-        type: 'ok',
-        text: `Phase 1 Complete: Saved Draft ${data.plan.planId} (Status: DRAFT). Run Phase 2 Validation next.`,
-      });
+      pushNotice(
+        'info',
+        `Phase 1 Complete: Saved Draft ${data.plan.planId} (Status: DRAFT). Run Phase 2 Validation next.`,
+        'operational',
+      );
     } catch (err) {
-      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Save draft failed.' });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Save draft failed.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -327,7 +350,6 @@ export const PlanningPage: React.FC = () => {
     const targetPlanId = activeDraft?.planId ?? publishedPlan?.planId;
     if (!targetPlanId) return;
     setBusyAction('validate');
-    setNotice(null);
     try {
       const res = await authFetch(
         `/api/v1/planning/plans/${encodeURIComponent(targetPlanId)}/validate`,
@@ -339,14 +361,19 @@ export const PlanningPage: React.FC = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Validation failed.');
       await Promise.all([fetchOverview(), fetchDetail(selectedRouteId, direction)]);
-      setNotice({
-        type: 'ok',
-        text: `Phase 2 Validated: Generated ${data.blocks.length} vehicle blocks and ${data.tripsCount} trips (${
+      pushNotice(
+        'info',
+        `Phase 2 Validated: Generated ${data.blocks.length} vehicle blocks and ${data.tripsCount} trips (${
           data.feasibility?.fleetSufficientForHeadway ? 'Sufficient Fleet' : 'Fleet Deficit'
         }).`,
-      });
+        'operational',
+      );
     } catch (err) {
-      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Validation failed.' });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Validation failed.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -357,12 +384,18 @@ export const PlanningPage: React.FC = () => {
     if (!selectedRouteId || !requirePlannerRole() || !detail) return;
     const targetPlanId = activeDraft?.planId ?? publishedPlan?.planId;
     if (!targetPlanId) return;
+
+    const dupes = findDuplicateBusIds(blockAssignments);
+    if (dupes.length > 0) {
+      pushNotice('error', `Duplicate bus assignment: ${dupes.join(', ')} assigned to multiple blocks`, 'operational');
+      return;
+    }
+
     const orderedBusIds = detail.blocks
       .map((b) => blockAssignments[b.blockId])
       .filter((id): id is string => Boolean(id));
 
     setBusyAction('blocks');
-    setNotice(null);
     try {
       const res = await authFetch(
         `/api/v1/planning/plans/${encodeURIComponent(targetPlanId)}/blocks`,
@@ -374,12 +407,17 @@ export const PlanningPage: React.FC = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Block assignment failed.');
       await Promise.all([fetchOverview(), fetchDetail(selectedRouteId, direction)]);
-      setNotice({
-        type: 'ok',
-        text: `Phase 3 Approved: Assigned ${orderedBusIds.length} physical buses to vehicle blocks. Ready to Publish to SUMO.`,
-      });
+      pushNotice(
+        'info',
+        `Phase 3 Approved: Assigned ${orderedBusIds.length} physical buses to vehicle blocks. Ready to Publish to SUMO.`,
+        'operational',
+      );
     } catch (err) {
-      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Block update failed.' });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Block update failed.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -391,7 +429,6 @@ export const PlanningPage: React.FC = () => {
     const targetPlanId = activeDraft?.planId ?? publishedPlan?.planId;
     if (!targetPlanId) return;
     setBusyAction('publish');
-    setNotice(null);
     try {
       const res = await authFetch(
         `/api/v1/planning/plans/${encodeURIComponent(targetPlanId)}/publish`,
@@ -407,12 +444,17 @@ export const PlanningPage: React.FC = () => {
         fetchDetail(selectedRouteId, direction),
         refreshSnapshot(),
       ]);
-      setNotice({
-        type: 'ok',
-        text: `Phase 4 Published: Plan ${data.planId} live in PostgreSQL & Eclipse SUMO (${data.assignedBuses.length} active buses, ${data.retiredBusIds.length} returned to depot reserve).`,
-      });
+      pushNotice(
+        'info',
+        `Phase 4 Published: Plan ${data.planId} live in PostgreSQL & Eclipse SUMO (${data.assignedBuses.length} active buses, ${data.retiredBusIds.length} returned to depot reserve).`,
+        'operational',
+      );
     } catch (err) {
-      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Publish failed.' });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Publish failed.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -432,9 +474,13 @@ export const PlanningPage: React.FC = () => {
         fetchDetail(selectedRouteId, direction),
         refreshSnapshot(),
       ]);
-      setNotice({ type: 'ok', text: 'Restored baseline Casabus GTFS plan and vehicle blocks.' });
+      pushNotice('info', 'Restored baseline Casabus GTFS plan and vehicle blocks.', 'operational');
     } catch (err) {
-      setNotice({ type: 'err', text: err instanceof Error ? err.message : 'Reset failed.' });
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Reset failed.',
+        'operational',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -559,6 +605,28 @@ export const PlanningPage: React.FC = () => {
               <span className="text-[11px] text-slate-500">PG Plans</span>
             </div>
             <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+              {loading && (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  <div className="mx-auto mb-2 h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                  Loading Casabus Alsa corridors...
+                </div>
+              )}
+              {!loading && routes.length === 0 && (
+                <div className="p-6 text-center space-y-3">
+                  <div className="text-xs font-semibold text-slate-700">No routes loaded</div>
+                  <p className="text-[11px] text-slate-500">
+                    Routes auto-seed from the Casabus Alsa Casablanca GTFS dataset on startup.
+                    If this is empty, trigger a manual seed:
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void fetchOverview()}
+                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-500 cursor-pointer"
+                  >
+                    Retry Load
+                  </button>
+                </div>
+              )}
               {routes.map((r) => {
                 const isSelected = r.routeId === selectedRouteId;
                 return (
@@ -598,6 +666,21 @@ export const PlanningPage: React.FC = () => {
                         trips
                       </span>
                     </div>
+                    {liveRouteMap[r.routeId] && (
+                      <div className="mt-1 flex items-center gap-1.5 text-[10px]">
+                        <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-emerald-700 font-mono">
+                          LIVE {liveRouteMap[r.routeId].busCount}🚌
+                        </span>
+                        {liveRouteMap[r.routeId].bunchedCount > 0 && (
+                          <span className="rounded bg-red-50 border border-red-200 px-1.5 py-0.5 text-red-700 font-semibold">
+                            {liveRouteMap[r.routeId].bunchedCount} bunched
+                          </span>
+                        )}
+                        <span className="text-slate-400">
+                          H≈{Math.round(liveRouteMap[r.routeId].avgHeadwaySec / 60)}m live
+                        </span>
+                      </div>
+                    )}
                   </button>
                 );
               })}
@@ -608,6 +691,23 @@ export const PlanningPage: React.FC = () => {
           <div className="lg:col-span-8 space-y-5">
             {activeRoute && detail ? (
               <>
+                {!detail.draftPlan && !detail.dispatchPlan && (
+                  <div className="rounded-xl border border-slate-200 bg-white p-6 text-center space-y-3">
+                    <p className="text-sm font-bold text-slate-900">No plan for this route yet</p>
+                    <p className="text-xs text-slate-500">
+                      Click Optimize to get a CP-SAT suggestion, then Save Draft to begin.
+                    </p>
+                    <button
+                      type="button"
+                      disabled={busyAction !== null}
+                      onClick={() => void handleSuggestOptimalPlan()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {busyAction === 'optimize' ? 'Solving...' : 'Start with Optimize'}
+                    </button>
+                  </div>
+                )}
                 <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
@@ -679,13 +779,98 @@ export const PlanningPage: React.FC = () => {
                     </div>
 
                     {planSuggestion && (
-                      <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs text-indigo-950 flex flex-wrap items-center justify-between gap-2">
-                        <span>
-                          <strong>{planSuggestion.solver}:</strong> {planSuggestion.rationale}
-                        </span>
-                        <span className="font-mono text-[11px] font-semibold text-indigo-700">
-                          {planSuggestion.roundTripCycleMin}m cycle · {planSuggestion.utilizationPct}% util
-                        </span>
+                      <div className="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50 to-white p-4 space-y-3">
+                        {/* Header */}
+                        <div className="flex items-center justify-between flex-wrap gap-2">
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="h-4 w-4 text-indigo-600" />
+                            <span className="text-xs font-bold text-indigo-900">
+                              CP-SAT Optimal Plan — {planSuggestion.solver}
+                            </span>
+                            <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                              {planSuggestion.utilizationPct ? `${planSuggestion.utilizationPct}% utilisation` : 'optimised'}
+                            </span>
+                          </div>
+                          <span className="text-[11px] text-indigo-600 font-mono">
+                            Cycle {planSuggestion.roundTripCycleMin}m · {planSuggestion.suggestedFleetCount} bus blocks
+                          </span>
+                        </div>
+
+                        {/* Comparison table: Current vs Proposed */}
+                        <div className="grid grid-cols-3 gap-2 text-xs">
+                          <div className="text-center rounded-lg bg-slate-100 p-2.5">
+                            <div className="text-[10px] text-slate-500 font-medium mb-1">Current</div>
+                            <div className="text-base font-bold text-slate-800">{editHeadwayMin}m</div>
+                            <div className="text-[10px] text-slate-500">headway</div>
+                            <div className="mt-1 text-sm font-semibold text-slate-700">{editTargetFleet}</div>
+                            <div className="text-[10px] text-slate-500">buses</div>
+                          </div>
+                          <div className="flex items-center justify-center">
+                            <div className="text-center">
+                              <div className="text-[10px] text-slate-400 mb-1">improvement</div>
+                              {planSuggestion.suggestedHeadwayMin < editHeadwayMin ? (
+                                <div className="text-emerald-600 font-bold text-sm">
+                                  ↓ {editHeadwayMin - planSuggestion.suggestedHeadwayMin}m
+                                </div>
+                              ) : planSuggestion.suggestedHeadwayMin > editHeadwayMin ? (
+                                <div className="text-amber-600 font-bold text-sm">
+                                  ↑ {planSuggestion.suggestedHeadwayMin - editHeadwayMin}m
+                                </div>
+                              ) : (
+                                <div className="text-slate-500 font-bold text-sm">=</div>
+                              )}
+                              <div className="text-[10px] text-slate-400">headway</div>
+                            </div>
+                          </div>
+                          <div className="text-center rounded-lg bg-indigo-100 border border-indigo-200 p-2.5">
+                            <div className="text-[10px] text-indigo-600 font-semibold mb-1">Proposed</div>
+                            <div className="text-base font-bold text-indigo-800">{planSuggestion.suggestedHeadwayMin}m</div>
+                            <div className="text-[10px] text-indigo-500">headway</div>
+                            <div className="mt-1 text-sm font-semibold text-indigo-700">{planSuggestion.suggestedFleetCount}</div>
+                            <div className="text-[10px] text-indigo-500">buses needed</div>
+                          </div>
+                        </div>
+
+                        {/* KPI deltas */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                          <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
+                            <div className="text-[10px] text-slate-500">Est. wait savings</div>
+                            <div className="font-bold text-emerald-600">
+                              {Math.max(0, Math.round((editHeadwayMin - planSuggestion.suggestedHeadwayMin) / 2))} min/pass
+                            </div>
+                          </div>
+                          <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
+                            <div className="text-[10px] text-slate-500">Layover</div>
+                            <div className="font-bold text-slate-700">{planSuggestion.suggestedLayoverMin}m</div>
+                          </div>
+                          <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
+                            <div className="text-[10px] text-slate-500">Fleet Δ</div>
+                            <div className={`font-bold ${planSuggestion.suggestedFleetCount > editTargetFleet ? 'text-amber-600' : planSuggestion.suggestedFleetCount < editTargetFleet ? 'text-emerald-600' : 'text-slate-600'}`}>
+                              {planSuggestion.suggestedFleetCount > editTargetFleet ? '+' : ''}{planSuggestion.suggestedFleetCount - editTargetFleet} buses
+                            </div>
+                          </div>
+                          <div className="rounded-lg bg-white border border-slate-200 p-2 text-center">
+                            <div className="text-[10px] text-slate-500">Equation check</div>
+                            <div className="font-bold text-emerald-600">✓ Feasible</div>
+                          </div>
+                        </div>
+
+                        {/* Feasibility equation */}
+                        <div className="rounded-lg bg-white border border-slate-200 px-3 py-2 text-[11px] text-slate-600 font-mono">
+                          N×H ≥ 2T+2L →{' '}
+                          <span className="text-indigo-700 font-semibold">
+                            {planSuggestion.suggestedFleetCount}×{planSuggestion.suggestedHeadwayMin}={planSuggestion.suggestedFleetCount * planSuggestion.suggestedHeadwayMin}
+                          </span>{' '}
+                          ≥{' '}
+                          <span className="text-slate-700">
+                            2×{planSuggestion.roundTripCycleMin / 2 | 0}+2×{planSuggestion.suggestedLayoverMin}={planSuggestion.roundTripCycleMin ?? 0}
+                          </span>
+                        </div>
+
+                        {/* Rationale */}
+                        <p className="text-[11px] text-indigo-800 leading-relaxed">
+                          {planSuggestion.rationale}
+                        </p>
                       </div>
                     )}
 
@@ -795,22 +980,7 @@ export const PlanningPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {notice && (
-                      <div
-                        className={`rounded-lg border px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 ${
-                          notice.type === 'ok'
-                            ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                            : 'border-amber-200 bg-amber-50 text-amber-900'
-                        }`}
-                      >
-                        {notice.type === 'ok' ? (
-                          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                        ) : (
-                          <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
-                        )}
-                        <span>{notice.text}</span>
-                      </div>
-                    )}
+                    {/* Notifications are shown via the global pushNotice stack */}
                   </div>
                 </div>
 

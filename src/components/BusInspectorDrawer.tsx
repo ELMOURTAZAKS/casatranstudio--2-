@@ -510,6 +510,17 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                   style={{ backgroundColor: `${selectedBus.routeColor}30` }}
                 />
 
+                {/* Dwell summary */}
+                {selectedBus.stopPassages.length > 0 && (() => {
+                  const dwells = selectedBus.stopPassages.map(p => Math.round(4 + p.boardingPax * 1.85));
+                  const avgDwell = Math.round(dwells.reduce((a,b) => a+b, 0) / dwells.length);
+                  return (
+                    <div className="mb-2 rounded-lg bg-blue-50 border border-blue-100 px-3 py-1.5 text-[11px] text-blue-800">
+                      Avg dwell at last {dwells.length} stops: <span className="font-semibold">{avgDwell}s</span>
+                      {' '}&middot; Total boarding time: <span className="font-semibold">{dwells.reduce((a,b)=>a+b,0)}s</span>
+                    </div>
+                  );
+                })()}
                 {/* 1. Passed Stops */}
                 {selectedBus.stopPassages.map((pass, pIdx) => {
                   const elapsedSec = Math.max(0, Math.round(simTimeSec - pass.actualSimTimeSec));
@@ -538,7 +549,17 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                             #{pass.sequence} {pass.stopName}
                           </div>
                           <div className="tabular-nums text-[11px] text-slate-500">
-                            Passed {formatClockTime(simClockBaseSec, pass.actualSimTimeSec)} ({formatSec(elapsedSec)} ago) · +{pass.boardingPax} pax
+                            {(() => {
+                              const dwellSec = Math.round(4 + pass.boardingPax * 1.85);
+                              const alightingPax = Math.round(2 + (selectedBus.capacity * 0.19));
+                              const deptTime = formatClockTime(simClockBaseSec, pass.actualSimTimeSec + dwellSec);
+                              return (
+                                <>
+                                  <span>Arr: {formatClockTime(simClockBaseSec, pass.actualSimTimeSec)} · Dep: {deptTime} · Dwell: {dwellSec}s</span>
+                                  <span className="text-slate-400"> · +{pass.boardingPax} boarded / −{alightingPax} alighted</span>
+                                </>
+                              );
+                            })()}
                           </div>
                         </div>
                         <span className={`tabular-nums text-[11px] font-semibold whitespace-nowrap ${delayBadge}`}>

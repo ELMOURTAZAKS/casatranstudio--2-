@@ -6,11 +6,13 @@ import {
   type AuthUserProfile,
   type RolePermissions,
 } from '../shared/rbacPolicy';
+import { classifySession, type SessionState } from '../shared/sessionState';
 
 interface AuthContextValue {
   firebaseUser: User | null;
   profile: AuthUserProfile | null;
   permissions: RolePermissions;
+  sessionState: SessionState;
   loading: boolean;
   signingIn: boolean;
   authError: string | null;
@@ -28,6 +30,7 @@ const AuthContext = createContext<AuthContextValue>({
   firebaseUser: null,
   profile: null,
   permissions: GUEST_PERMISSIONS,
+  sessionState: { outcome: 'ok', reason: null },
   loading: true,
   signingIn: false,
   authError: null,
@@ -43,6 +46,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<AuthUserProfile | null>(null);
   const [permissions, setPermissions] = useState<RolePermissions>(GUEST_PERMISSIONS);
+  const [sessionState, setSessionState] = useState<SessionState>({ outcome: 'ok', reason: null });
   const [loading, setLoading] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -51,6 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user) {
       setProfile(null);
       setPermissions(GUEST_PERMISSIONS);
+      setSessionState({ outcome: 'ok', reason: null });
       setLoading(false);
       return;
     }
@@ -64,14 +69,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
         setProfile(data.user);
         setPermissions(data.permissions);
+        setSessionState({ outcome: 'ok', reason: null });
         setAuthError(null);
       } else {
+        // Backend-side failure (auth rejection, 5xx, unexpected 4xx).
+        // The Firebase user object is intentionally preserved: only
+        // Firebase's own onAuthStateChanged may clear it. Downstream
+        // consumers read `sessionState` to decide what to render.
         setProfile(null);
         setPermissions(GUEST_PERMISSIONS);
+        setSessionState(classifySession(res.status, null));
       }
-    } catch {
+    } catch (err) {
+      // Network/backend error: keep the Firebase identity, surface the
+      // classified session outcome so the shell can render a retry view.
       setProfile(null);
       setPermissions(GUEST_PERMISSIONS);
+      setSessionState(classifySession(null, err));
     } finally {
       setLoading(false);
     }
@@ -165,6 +179,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         firebaseUser,
         profile,
         permissions,
+        sessionState,
         loading,
         signingIn,
         authError,

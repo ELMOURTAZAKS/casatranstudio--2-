@@ -315,21 +315,30 @@ export interface MLModelDiagnostics {
  * Per-corridor KPI snapshot broadcast by the Orchestrator (task 5.2).
  * Requirement 7.1 — broadcasted over WebSocket.
  */
-export type BunchingSeverity = 'NONE' | 'WARNING' | 'SEVERE';
+export type BunchingSeverityLevel = 'NONE' | 'WARNING' | 'SEVERE';
+
+/** @deprecated Use BunchingSeverityLevel for plain level comparisons */
+export type BunchingSeverity = BunchingSeverityLevel;
+
+export interface BunchingSeverityDetail {
+  worstSeverity: BunchingSeverityLevel;
+  severe: number;
+  warning: number;
+}
 
 export interface CorridorKpi {
   /** Canonical corridor identifier, e.g. "R1_OUTBOUND" */
   corridorKey: string;
   routeId: string;
   direction: BusDirection;
-  bunchingSeverity: BunchingSeverity;
+  bunchingSeverity: BunchingSeverityDetail;
   bunchedPairCount: number;
   meanHeadwaySec: number;
   headwayCvPct: number;
   activeHoldCount: number;
   /** null when no prediction is available for this corridor yet */
-  segmentEtaAvailability: boolean;
-  terminalEtaAvailability: boolean;
+  segmentEtaAvailable: boolean;
+  terminalEtaAvailable: boolean;
 }
 
 /**

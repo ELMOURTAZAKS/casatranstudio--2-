@@ -1,15 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, RefreshCw, ShieldAlert, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTransit } from '../context/TransitStreamContext';
-import { apiUrl } from '../lib/apiConfig';
 import { authFetch } from '../lib/firebase';
+import { getSeverityColorClass } from '../shared/incidentEffects';
 
 interface CorridorPreset {
   id: string;
   name: string;
   defaultSeverity: 'MODERATE' | 'HIGH' | 'CRITICAL';
   routePrefixes: string[];
+}
+
+interface IncidentPreview {
+  corridorId: string;
+  affectedRouteIds: string[];
+  affectedEdgeIds: string[];
+  speedScale: number;
 }
 
 interface IncidentRow {
@@ -36,6 +43,24 @@ export const IncidentsPage: React.FC = () => {
   const [incidentType, setIncidentType] = useState<'BLOCKAGE' | 'SLOWDOWN' | 'SURGE'>('BLOCKAGE');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [preview, setPreview] = useState<IncidentPreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(true);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const previewRunRef = useRef(0);
+
+  // Built-in Casablanca corridor presets derived from real ALSA route network
+  const CASABLANCA_PRESETS: CorridorPreset[] = [
+    { id: 'BLVD_MOHAMMED_V', name: 'Bd Mohammed V / Centre-Ville', defaultSeverity: 'HIGH', routePrefixes: ['CAS_L09', 'CAS_L33'] },
+    { id: 'BLVD_FAR', name: 'Avenue des FAR / Casa-Port', defaultSeverity: 'HIGH', routePrefixes: ['CAS_L05', 'CAS_L11'] },
+    { id: 'TWIN_CENTER', name: 'Twin Center / Maârif', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L19', 'CAS_L38', 'CAS_L60'] },
+    { id: 'OULED_ZIANE', name: 'Gare Ouled Ziane', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L11', 'CAS_L20'] },
+    { id: 'SIDI_MOUMEN', name: 'Sidi Moumen / Zone Industrielle', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L90'] },
+    { id: 'AIN_SEBAA', name: 'Ain Sebaa / Roches Noires', defaultSeverity: 'HIGH', routePrefixes: ['CAS_L23', 'CAS_L33', 'CAS_L82'] },
+    { id: 'CORNICHE', name: 'Corniche Ain Diab', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L05', 'CAS_L50'] },
+    { id: 'PLACE_CONCORDE', name: 'Place de la Concorde', defaultSeverity: 'CRITICAL', routePrefixes: ['CAS_L11', 'CAS_L33', 'CAS_L55'] },
+    { id: 'MOHAMMEDIA_RTE', name: 'Route Mohammedia / L900', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L900'] },
+    { id: 'LISSASFA', name: 'Lissasfa / Dar Bouazza', defaultSeverity: 'MODERATE', routePrefixes: ['CAS_L16', 'CAS_L50'] },
+  ];
 
   const loadIncidents = useCallback(async () => {
     setLoading(true);
@@ -43,13 +68,15 @@ export const IncidentsPage: React.FC = () => {
       const res = await authFetch('/api/v1/incidents');
       if (res.ok) {
         const data = (await res.json()) as {
-          presets: CorridorPreset[];
+          presets?: CorridorPreset[];
           incidents: IncidentRow[];
         };
-        setPresets(data.presets);
-        setIncidents(data.incidents);
-        if (data.presets[0]) {
-          setSelectedCorridor((prev) => prev || data.presets[0].id);
+        // Use embedded presets since Spring doesn't return them
+        const derivedPresets = data.presets?.length ? data.presets : CASABLANCA_PRESETS;
+        setPresets(derivedPresets);
+        setIncidents(data.incidents ?? []);
+        if (derivedPresets[0]) {
+          setSelectedCorridor((prev) => prev || derivedPresets[0].id);
         }
       }
     } finally {
@@ -60,6 +87,43 @@ export const IncidentsPage: React.FC = () => {
   useEffect(() => {
     void loadIncidents();
   }, [loadIncidents]);
+
+  // Pre-trigger preview (task 6.4, ui-ux-hardening): refetch whenever the
+  // target corridor or disruption class changes; a missing or failed preview
+  // gates the Trigger control.
+  useEffect(() => {
+    const run = ++previewRunRef.current;
+    let cancelled = false;
+    setPreviewLoading(true);
+    setPreviewFailed(false);
+    authFetch(
+      `/api/v1/incidents/corridors/${encodeURIComponent(
+        selectedCorridor,
+      )}/preview?incidentType=${incidentType}`,
+    )
+      .then(async (res) => {
+        if (cancelled || run !== previewRunRef.current) return;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as IncidentPreview;
+        if (!Array.isArray(data.affectedRouteIds) || !Array.isArray(data.affectedEdgeIds)) {
+          throw new Error('Malformed preview payload.');
+        }
+        setPreview(data);
+        setPreviewLoading(false);
+      })
+      .catch(() => {
+        if (cancelled || run !== previewRunRef.current) return;
+        setPreview(null);
+        setPreviewFailed(true);
+        setPreviewLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCorridor, incidentType]);
+
+  const selectedCorridorName =
+    presets.find((c) => c.id === selectedCorridor)?.name ?? selectedCorridor;
 
   const handleTrigger = async () => {
     if (!permissions.canTriggerIncident) {
@@ -80,6 +144,7 @@ export const IncidentsPage: React.FC = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to trigger incident.');
       await Promise.all([loadIncidents(), refreshSnapshot()]);
+      pushNotice('info', `Incident triggered on ${selectedCorridorName}`, 'operational');
       pushNotice(
         'warning',
         `Incident throttled ${data.affectedEdgeIds?.length ?? 0} SUMO edges across ${
@@ -98,12 +163,36 @@ export const IncidentsPage: React.FC = () => {
       pushNotice('warning', 'Sign in with Google as Dispatcher or Admin to resolve incidents.');
       return;
     }
-    const res = await authFetch(`/api/v1/incidents/${encodeURIComponent(incidentId)}/resolve`, {
-      method: 'POST',
-    });
-    if (res.ok) {
-      await Promise.all([loadIncidents(), refreshSnapshot()]);
-      pushNotice('info', 'Incident cleared and SUMO corridor speed limits restored.');
+    try {
+      const res = await authFetch(
+        `/api/v1/incidents/${encodeURIComponent(incidentId)}/resolve`,
+        { method: 'POST' },
+      );
+      if (res.ok) {
+        // Optimistic update (task 6.4): flip the row to RESOLVED immediately,
+        // then confirm with a full reload.
+        setIncidents((prev) =>
+          prev.map((row) =>
+            row.incidentId === incidentId
+              ? { ...row, status: 'RESOLVED', resolvedAt: new Date().toISOString() }
+              : row,
+          ),
+        );
+        const resolvedRow = incidents.find((row) => row.incidentId === incidentId);
+        pushNotice(
+          'info',
+          `Incident on ${resolvedRow?.corridorName ?? 'corridor'} resolved`,
+          'operational',
+        );
+        await Promise.all([loadIncidents(), refreshSnapshot()]);
+      } else {
+        pushNotice(
+          'error',
+          'Failed to resolve incident — corridor remains throttled.',
+        );
+      }
+    } catch {
+      pushNotice('error', 'Resolve request could not reach the backend — incident stays ACTIVE.');
     }
   };
 
@@ -183,6 +272,47 @@ export const IncidentsPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Pre-trigger preview panel (task 6.4): affected routes, SUMO edge
+              count, and resulting speed scale; missing/failed previews gate
+              the Trigger control. */}
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            {previewLoading || previewFailed || !preview ? (
+              <p className="text-xs font-semibold text-slate-500">
+                Preview unavailable — trigger gated
+              </p>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    Lines affected:
+                  </span>
+                  {preview.affectedRouteIds.map((routeId) => (
+                    <span
+                      key={routeId}
+                      className="rounded-md border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700"
+                    >
+                      {routeId}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-700">
+                  <span>
+                    SUMO edges throttled:{' '}
+                    <strong className="font-semibold tabular-nums">
+                      {preview.affectedEdgeIds.length}
+                    </strong>
+                  </span>
+                  <span>
+                    Edge speed after incident:{' '}
+                    <strong className="font-semibold tabular-nums">
+                      {Math.round(preview.speedScale * 100)}% of normal
+                    </strong>
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center justify-between pt-1">
             <span className="text-xs text-slate-500">
               Active Corridor Incidents:{' '}
@@ -192,9 +322,9 @@ export const IncidentsPage: React.FC = () => {
             </span>
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || previewLoading || previewFailed || !preview}
               onClick={() => void handleTrigger()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               <Zap className="h-3.5 w-3.5 text-amber-400" />
               {submitting ? 'Throttling SUMO Edges…' : 'Trigger Corridor Incident'}
@@ -234,8 +364,14 @@ export const IncidentsPage: React.FC = () => {
                         </div>
                       </td>
                       <td className="py-2.5">
-                        <span className="font-semibold text-slate-800">{inc.incidentType}</span> ·{' '}
-                        <span className="text-slate-500">{inc.severity}</span>
+                        <div className="font-semibold text-slate-800">{inc.incidentType}</div>
+                        <span
+                          className={`mt-0.5 inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getSeverityColorClass(
+                            inc.severity,
+                          )}`}
+                        >
+                          {inc.severity}
+                        </span>
                       </td>
                       <td className="py-2.5 font-mono text-[11px] text-slate-700">
                         {inc.affectedRouteIds.join(', ')} ({inc.affectedEdgeIds.length} edges)

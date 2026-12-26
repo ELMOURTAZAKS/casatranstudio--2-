@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { it } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   API_V1_ENDPOINTS,
@@ -46,7 +46,7 @@ function assertValidFieldSpec(spec: FieldSpec, seenPath: string): void {
   assertValidFieldSpec(spec.items, `${seenPath}[]`);
 }
 
-test('matrix covers every capability named in the design contract table', () => {
+it('matrix covers every capability named in the design contract table', () => {
   const expectedIds = [
     'health',
     'client-config',
@@ -98,7 +98,7 @@ test('matrix covers every capability named in the design contract table', () => 
   assert.equal(API_V1_ENDPOINTS.length, expectedIds.length, 'matrix contains unexpected extra endpoints');
 });
 
-test('every canonical path lives exclusively under /api/v1 with unique method+path', () => {
+it('every canonical path lives exclusively under /api/v1 with unique method+path', () => {
   const seen = new Set<string>();
   for (const endpoint of API_V1_ENDPOINTS) {
     assert.ok(
@@ -111,7 +111,7 @@ test('every canonical path lives exclusively under /api/v1 with unique method+pa
   }
 });
 
-test('guards are well-formed and happy-path statuses are 200 or 201', () => {
+it('guards are well-formed and happy-path statuses are 200 or 201', () => {
   const roles = ['ADMIN', 'PLANNER', 'DISPATCHER'] as const;
   for (const endpoint of API_V1_ENDPOINTS) {
     const { guard } = endpoint;
@@ -133,7 +133,7 @@ test('guards are well-formed and happy-path statuses are 200 or 201', () => {
   }
 });
 
-test('ML and optimization endpoints are marked with provenance requirements', () => {
+it('ML and optimization endpoints are marked with provenance requirements', () => {
   const provenanceIds = new Set(
     API_V1_ENDPOINTS.filter((endpoint) => endpoint.engineProvenance).map((endpoint) => endpoint.id)
   );
@@ -148,7 +148,7 @@ test('ML and optimization endpoints are marked with provenance requirements', ()
   }
 });
 
-test('unknown paths are fixtures for the 404 JSON contract', () => {
+it('unknown paths are fixtures for the 404 JSON contract', () => {
   assert.ok(UNKNOWN_PATH_404_CASES.length >= 2);
   for (const unknownCase of UNKNOWN_PATH_404_CASES) {
     assert.equal(unknownCase.expectedStatus, 404);
@@ -161,7 +161,7 @@ test('unknown paths are fixtures for the 404 JSON contract', () => {
   }
 });
 
-test('absent legacy alias fixtures never collide with canonical routes', () => {
+it('absent legacy alias fixtures never collide with canonical routes', () => {
   assert.ok(ABSENT_LEGACY_ALIASES.length >= 20, 'legacy alias list must enumerate the removed aliases');
   const canonical = new Set(canonicalPaths().map((path) => path.replace(/\{\w+\}/g, '*')));
   for (const alias of ABSENT_LEGACY_ALIASES) {
@@ -189,7 +189,7 @@ test('absent legacy alias fixtures never collide with canonical routes', () => {
   }
 });
 
-test('guard semantics resolve roles the way the Orchestrator must', () => {
+it('guard semantics resolve roles the way the Orchestrator must', () => {
   assert.equal(isRolePermitted('PUBLIC', null), true);
   assert.equal(isRolePermitted('AUTHENTICATED', null), false);
   assert.equal(isRolePermitted('AUTHENTICATED', 'DISPATCHER'), true);
@@ -197,7 +197,7 @@ test('guard semantics resolve roles the way the Orchestrator must', () => {
   assert.equal(isRolePermitted(['ADMIN', 'PLANNER'], 'PLANNER'), true);
 });
 
-test('path-template matcher resolves concrete requests and parameters', () => {
+it('path-template matcher resolves concrete requests and parameters', () => {
   const resolved = matchEndpoint('GET', '/api/v1/fleet/buses/BUS-042');
   assert.ok(resolved, 'fleet bus detail route must match');
   assert.equal(resolved!.spec.id, 'fleet-bus-detail');
@@ -207,7 +207,7 @@ test('path-template matcher resolves concrete requests and parameters', () => {
   assert.equal(isCanonicalRoute('GET', '/api/health'), false);
 });
 
-test('matrix is JSON-serializable and round-trips losslessly', () => {
+it('matrix is JSON-serializable and round-trips losslessly', () => {
   const parsed = JSON.parse(contractToJson());
   assert.equal(parsed.apiPrefix, '/api/v1');
   assert.equal(parsed.endpoints.length, API_V1_ENDPOINTS.length);

@@ -12,26 +12,26 @@
 
 import React from 'react';
 import { Activity, Clock, PauseCircle, TrendingDown } from 'lucide-react';
-import type { BunchingSeverity, CorridorKpi } from '../shared/types';
+import type { BunchingSeverityLevel, CorridorKpi } from '../shared/types';
 import { formatSec } from './BusInspectorDrawer';
 
 interface CorridorProgressPanelProps {
   corridorKpis: CorridorKpi[] | undefined;
 }
 
-function severityColor(severity: BunchingSeverity): string {
+function severityColor(severity: BunchingSeverityLevel): string {
   if (severity === 'SEVERE') return 'text-red-700';
   if (severity === 'WARNING') return 'text-amber-700';
   return 'text-emerald-700';
 }
 
-function severityBg(severity: BunchingSeverity): string {
+function severityBg(severity: BunchingSeverityLevel): string {
   if (severity === 'SEVERE') return 'bg-red-100 border-red-200';
   if (severity === 'WARNING') return 'bg-amber-50 border-amber-200';
   return 'bg-emerald-50 border-emerald-200';
 }
 
-function severityDot(severity: BunchingSeverity): string {
+function severityDot(severity: BunchingSeverityLevel): string {
   if (severity === 'SEVERE') return 'bg-red-600';
   if (severity === 'WARNING') return 'bg-amber-500';
   return 'bg-emerald-500';
@@ -67,17 +67,19 @@ export const CorridorProgressPanel: React.FC<CorridorProgressPanelProps> = ({ co
       </div>
 
       <div className="divide-y divide-slate-100">
-        {corridorKpis.map((kpi) => (
+        {corridorKpis.map((kpi) => {
+          const worstSeverity = kpi.bunchingSeverity?.worstSeverity ?? 'NONE';
+          return (
           <div key={kpi.corridorKey} className="px-4 py-3 space-y-2">
             {/* Row 1: corridor identity + severity badge */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${severityBg(kpi.bunchingSeverity)}`}
+                  className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${severityBg(worstSeverity)}`}
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${severityDot(kpi.bunchingSeverity)}`} />
-                  <span className={severityColor(kpi.bunchingSeverity)}>
-                    {kpi.bunchingSeverity === 'NONE' ? 'Nominal' : kpi.bunchingSeverity}
+                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${severityDot(worstSeverity)}`} />
+                  <span className={severityColor(worstSeverity)}>
+                    {worstSeverity === 'NONE' ? 'Nominal' : worstSeverity}
                   </span>
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-slate-900 truncate">
@@ -134,8 +136,8 @@ export const CorridorProgressPanel: React.FC<CorridorProgressPanelProps> = ({ co
                 <div className={`tabular-nums font-semibold ${kpi.bunchedPairCount > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                   {kpi.bunchedPairCount} pairs
                 </div>
-                <div className={`mt-1 text-[10px] font-semibold ${severityColor(kpi.bunchingSeverity)}`}>
-                  {kpi.bunchingSeverity === 'NONE' ? 'Clear' : kpi.bunchingSeverity}
+                <div className={`mt-1 text-[10px] font-semibold ${severityColor(worstSeverity)}`}>
+                  {worstSeverity === 'NONE' ? 'Clear' : worstSeverity}
                 </div>
               </div>
 
@@ -159,16 +161,17 @@ export const CorridorProgressPanel: React.FC<CorridorProgressPanelProps> = ({ co
                   <Clock className="h-3 w-3 shrink-0" />
                   <span className="text-[10px] font-medium">ETA</span>
                 </div>
-                <div className={`text-[10px] font-semibold ${kpi.segmentEtaAvailability ? 'text-blue-700' : 'text-slate-400'}`}>
-                  Seg {kpi.segmentEtaAvailability ? '✓' : '—'}
+                <div className={`text-[10px] font-semibold ${kpi.segmentEtaAvailable ? 'text-blue-700' : 'text-slate-400'}`}>
+                  Seg {kpi.segmentEtaAvailable ? '✓' : '—'}
                 </div>
-                <div className={`text-[10px] font-semibold ${kpi.terminalEtaAvailability ? 'text-blue-700' : 'text-slate-400'}`}>
-                  Term {kpi.terminalEtaAvailability ? '✓' : '—'}
+                <div className={`text-[10px] font-semibold ${kpi.terminalEtaAvailable ? 'text-blue-700' : 'text-slate-400'}`}>
+                  Term {kpi.terminalEtaAvailable ? '✓' : '—'}
                 </div>
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

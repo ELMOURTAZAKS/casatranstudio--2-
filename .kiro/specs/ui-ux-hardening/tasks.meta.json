@@ -1,0 +1,793 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for session classification": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220459875
+    },
+    "3.2 Write property test for badge resolution": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220460070
+    },
+    "4.2 Write property tests for the notification reducer": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220460097
+    },
+    "5.2 Write property tests for the fleet merge and pending-sync predicate": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220460123
+    },
+    "6.2 Write property tests for the incident metadata tables": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220460161
+    },
+    "7.2 Write property tests for the scenario effects table": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220474483
+    },
+    "8.5 Write property tests for duplicate detection (frontend predicate and the server rule equivalence)": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220474570
+    },
+    "9.2 Write property tests for the health derivation": {
+      "status": "passed",
+      "lastRunTimestamp": 1798220474596
+    },
+    "4.3 Add the pure category classifier `classifyNoticeCategory(source)` to `src/shared/notificationStack.ts` and cover it with a property test": {
+      "status": "passed",
+      "lastRunTimestamp": 1798222968026
+    },
+    "2.2 Write JUnit concurrency and eviction tests for the handler": {
+      "status": "passed",
+      "lastRunTimestamp": 1798223196817
+    }
+  },
+  "executionHistory": {
+    "1.1 Create `src/shared/sessionState.ts` with `SessionOutcome`, `SessionState`, and the pure `classifySession` classifier including the 401/403 verification message and the network/5xx backend-unreachable message": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216717734
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218075833
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218480246
+      }
+    ],
+    "1.3 Add `sessionState` to `AuthContext` and map profile-load results (ok / HTTP status / thrown error) into the classifier without ever clearing `firebaseUser` on backend failures": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216718224
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222252381
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223226302
+      }
+    ],
+    "1.4 Fix the two quoted JSX labels in `src/components/layout/AppShell.tsx` so buttons render `Sign In` and `Sign in with Google`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216718518
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223248518
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225565753
+      }
+    ],
+    "1.5 Render the backend-error card with Retry in AppShell when `sessionState` is `backend_error`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216718978
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225566264
+      }
+    ],
+    "1.6 Write unit/component examples for the auth error surface": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719409
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225566931
+      }
+    ],
+    "2.1 Add per-session send locks and failure eviction to `TransitDashboardWebSocketHandler`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719577
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218840729
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798220461081
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222204128
+      }
+    ],
+    "3.1 Create `src/shared/sourceModeBadge.ts` with the pure `resolveSourceBadge(traciConnected, sourceMode)` resolver": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719643
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218489606
+      }
+    ],
+    "3.3 Render the badge in AppShell header Zone 3 next to the Auto-Equalize button and navigate to `/studio` on activation": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719712
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225567603
+      }
+    ],
+    "4.1 Create `src/shared/notificationStack.ts` with `NotificationItem`, `StackState`, the pure `reduceStack` reducer (`push`, `dismiss`, `tick`, `clearHistory`), `MAX_VISIBLE = 5`, `AUTO_DISMISS_MS = 8000`, and `autoExpires(level)`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719776
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218491029
+      }
+    ],
+    "4.3 Add the pure category classifier `classifyNoticeCategory(source)` to `src/shared/notificationStack.ts` and cover it with a property test": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216719906
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222248323
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223223423
+      }
+    ],
+    "4.4 Replace `notice`/`pushNotice`/`dismissNotice` in `src/hooks/useTransitStream.ts` with the reducer-backed stack, a 1-second tick effect, and compatibility wrappers `pushNotice(level, message)` defaulting category to `system`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720075
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223224320
+      }
+    ],
+    "4.5 Create `src/lib/alertCue.ts` with `playCriticalCue()` using a module-singleton Web Audio oscillator (~180 ms) and `navigator.vibrate?.([120])`, swallowing all failures": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720227
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223225186
+      }
+    ],
+    "4.6 Render the notification stack and the Alert History panel in AppShell": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720290
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225567818
+      }
+    ],
+    "5.1 Create `src/shared/fleetLiveMerge.ts` with `mergeFleetLiveFields(rows, snapshotBuses)` and `isPendingLiveSync(busId, snapshotBusIds)`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720353
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218491683
+      }
+    ],
+    "5.3 Wire snapshot-derived live enrichment, pending-sync chip, empty history/depot states, and the assignment route selector fix into `src/pages/FleetPage.tsx`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720485
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223254848
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226812961
+      }
+    ],
+    "5.4 Create `DepotSeedingService` in the Orchestrator `service/` package seeding the depots table at startup when empty": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720724
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222204970
+      }
+    ],
+    "6.1 Create `src/shared/incidentEffects.ts` with `INCIDENT_TYPE_SPEED_SCALE`, `SEVERITY_COLOR_CLASS`, and the neutral fallback class": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720813
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218492351
+      }
+    ],
+    "6.3 Add `previewCorridorIncident(corridorId, incidentType)` to `IncidentService`, a `GET /api/v1/incidents/corridors/{corridorId}/preview` endpoint in `IncidentController`, `presets` in the list response, and affected-edge/route/speed-scale echo fields in the trigger response": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720897
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222206474
+      }
+    ],
+    "6.4 Render the pre-trigger preview panel, severity color coding, optimistic resolve updates, and trigger gating in `src/pages/IncidentsPage.tsx`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216720978
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225599536
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226054958
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226814640
+      }
+    ],
+    "6.5 Render the active-incident zone overlay on the Live map": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721081
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226840417
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798227529670
+      }
+    ],
+    "7.1 Create `src/shared/scenarioEffects.ts` with `ScenarioEffect`, `SCENARIO_EFFECTS` (NORMAL_FLOW → null), and `affectedRouteIds(effect, allRouteIds)`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721156
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218085017
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218493075
+      }
+    ],
+    "7.3 Render the scenario-active chip and detail strip on the Live page and emit a scenario-change notification": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721225
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226059138
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226812604
+      }
+    ],
+    "8.1 Implement the optimize payload remap and suggestion response mapping in `PlanningController`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721351
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222207134
+      }
+    ],
+    "8.3 Add server-side duplicate-bus validation to the blocks update path (`PUT /api/v1/planning/plans/{planId}/blocks`)": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721556
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222207855
+      }
+    ],
+    "8.4 Create `src/shared/blockAssignment.ts` with the pure `findDuplicateBusIds(assignments)` validator": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721641
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218493409
+      }
+    ],
+    "8.6 Wire the duplicate-assignment guard, the Start Planning empty state, and stack-based notices into `src/pages/PlanningPage.tsx`": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721718
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226064461
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226814898
+      }
+    ],
+    "9.1 Create `src/shared/networkHealth.ts` with `NetworkHealthSummary` and the pure `deriveNetworkHealth(input)` derivation": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721786
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218494033
+      }
+    ],
+    "9.3 Create `src/pages/NetworkHealthDashboardPage.tsx` with KPI stat cards grouped as Network, SUMO, and Data": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721860
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223262495
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226045314
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226052009
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226813826
+      }
+    ],
+    "9.4 Register the `/dashboard` route inside the authenticated AppShell subtree and add Dashboard entries to both navigation lists": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216721936
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226824722
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216722012
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798228887192
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229035691
+      }
+    ],
+    "11.1 Restyle `LoginPage` (and `RegisterPage` for parity) to the operational tokens: `bg-slate-50` root, white `rounded-xl border-slate-200 shadow-sm p-6 max-w-sm` card, gradient classes removed": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216722094
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229052497
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229416135
+      }
+    ],
+    "11.2 Normalize operator page-container padding to the shared `p-6` root plus `mx-auto max-w-6xl space-y-5` wrapper across Live, Fleet, Incidents, Planning, Analytics, Time-Space, ML, Studio, Admin, Dashboard, and History surfaces; remove `p-4` page-container usage": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216722173
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229057347
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229417409
+      }
+    ],
+    "11.3 Add consistency smoke tests": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216722251
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229432418
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229484268
+      }
+    ],
+    "12. Final checkpoint - Ensure all tests pass, ask the user if questions arise.": [
+      {
+        "executionId": "f7784fd1-b13b-40a1-91e4-ebe2deb840e9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798216722365
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229497619
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798230130059
+      }
+    ],
+    "1.2 Write property test for session classification": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218041767
+      },
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218823340
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222208187
+      }
+    ],
+    "2.2 Write JUnit concurrency and eviction tests for the handler": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218041984
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222258448
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223221969
+      }
+    ],
+    "3.2 Write property test for badge resolution": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042067
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222208533
+      }
+    ],
+    "4.2 Write property tests for the notification reducer": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042130
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222209097
+      }
+    ],
+    "5.2 Write property tests for the fleet merge and pending-sync predicate": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042288
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222209963
+      }
+    ],
+    "5.5 Write JUnit tests for depot seeding idempotence and empty-table startup seeding": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042383
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223222588
+      }
+    ],
+    "6.2 Write property tests for the incident metadata tables": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042455
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222210141
+      }
+    ],
+    "6.6 Write example tests for incident UI behaviors and controller response shape": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042521
+      },
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798227531378
+      }
+    ],
+    "7.2 Write property tests for the scenario effects table": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042589
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798220446871
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222202368
+      }
+    ],
+    "8.2 Write property/JUnit tests for the remap and response mapping": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042656
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222228779
+      }
+    ],
+    "8.5 Write property tests for duplicate detection (frontend predicate and the server rule equivalence)": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042739
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222202918
+      }
+    ],
+    "9.2 Write property tests for the health derivation": [
+      {
+        "executionId": "93588adf-6640-4aa1-ab99-38bef1c0e3a9",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798218042823
+      },
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798222203492
+      }
+    ],
+    "2. WebSocket broadcast serialization (Bug 4)": [
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798223222001
+      }
+    ],
+    "1. Session and auth error-state fixes (Bugs 1–3)": [
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225567007
+      }
+    ],
+    "3. SUMO source-mode header badge (Bug 5)": [
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225567643
+      }
+    ],
+    "4. Notification stack and alert history redesign": [
+      {
+        "executionId": "ff008a44-4331-4bdc-89e7-f26837165acc",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798225567867
+      }
+    ],
+    "7. SUMO scenario visual feedback": [
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226812739
+      }
+    ],
+    "5. Fleet page enrichment and depot seeding": [
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226813036
+      }
+    ],
+    "8. Planning page contract and workflow fixes": [
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226815148
+      }
+    ],
+    "9. Network Health Dashboard (/dashboard)": [
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798226825103
+      }
+    ],
+    "6. Incident dispatch feedback and visual coverage": [
+      {
+        "executionId": "d53e4cfc-0982-413d-ba03-af5178d95bea",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798227532182
+      },
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798230462842
+      }
+    ],
+    "11. Design-system consistency pass": [
+      {
+        "executionId": "a2904a52-c232-4009-b279-6a09542acb51",
+        "chatSessionId": "sess_670ad451-915f-4442-a080-564073981e0e",
+        "timestamp": 1798229484855
+      }
+    ]
+  }
+}

@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import {
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
   Cpu,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
 } from 'lucide-react';
+import { SCENARIO_EFFECTS, affectedRouteIds } from '../shared/scenarioEffects';
 import { useAuth } from '../context/AuthContext';
 import { useTransit } from '../context/TransitStreamContext';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -26,6 +28,16 @@ import { StopInspectorModal } from '../components/StopInspectorModal';
 import { CpSatOptimizerModal } from '../components/CpSatOptimizerModal';
 import { CorridorProgressPanel } from '../components/CorridorProgressPanel';
 import type { DemandRegime, HoldingPolicy, TrafficScenario } from '../shared/types';
+
+/** Minimal incident shape needed for the Live map overlay. */
+interface ActiveIncidentZone {
+  incidentId: string;
+  corridorId: string;
+  corridorName: string;
+  incidentType: string;
+  affectedRouteIds: string[];
+  status: string;
+}
 
 const DEMAND_LABELS: { value: DemandRegime; label: string }[] = [
   { value: 'OFF_PEAK', label: 'Off-Peak' },
@@ -100,6 +112,8 @@ export const LiveNetworkPage: React.FC = () => {
     detail: string;
   } | null>(null);
   const [draftIntensity, setDraftIntensity] = useState<number | null>(null);
+  const [scenarioChipExpanded, setScenarioChipExpanded] = useState(false);
+  const [activeIncidents, setActiveIncidents] = useState<ActiveIncidentZone[]>([]);
   const [baselinePin, setBaselinePin] = useState<{
     label: string;
     headwayCV: number;
@@ -109,6 +123,40 @@ export const LiveNetworkPage: React.FC = () => {
   } | null>(null);
 
   const isControlBusy = pendingControlTask !== null;
+
+  const prevScenarioRef = useRef<string | null>(null);
+
+  // Poll GET /api/v1/incidents every 10 s to populate the active-incident zone
+  // overlay (Requirement 5.3). Runs alongside the snapshot stream so the overlay
+  // stays current without a full page reload.
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchIncidents = () => {
+      void authFetch('/api/v1/incidents')
+        .then(async (res) => {
+          if (cancelled || !res.ok) return;
+          const data = (await res.json()) as {
+            incidents?: ActiveIncidentZone[];
+          };
+          if (cancelled) return;
+          const active = (data.incidents ?? []).filter((i) => i.status === 'ACTIVE');
+          setActiveIncidents(active);
+        })
+        .catch(() => {
+          // Network failures are silent — the overlay simply stays at its last
+          // known state rather than displaying an error on the map.
+        });
+    };
+
+    fetchIncidents();
+    const timerId = window.setInterval(fetchIncidents, 10_000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timerId);
+    };
+  }, []);
 
   const envMapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const mapsApiKey =
@@ -132,9 +180,35 @@ export const LiveNetworkPage: React.FC = () => {
     });
   }, [snapshot, selectedRouteId, directionFilter]);
 
+  // Track scenario changes and emit a notification when the scenario changes.
+  // Must run before the early return so hooks are always called in the same order.
+  const currentScenario = snapshot?.config.trafficScenario ?? null;
+  React.useEffect(() => {
+    if (currentScenario === null) return;
+    const prev = prevScenarioRef.current;
+    if (prev !== null && prev !== currentScenario) {
+      const newEffect = SCENARIO_EFFECTS[currentScenario];
+      if (newEffect) {
+        pushNotice(
+          'info',
+          `Scenario changed to ${newEffect.label} — headway impact +${newEffect.headwayImpactPct}%`,
+          'operational'
+        );
+      } else {
+        // Returned to NORMAL_FLOW
+        pushNotice('info', 'Scenario returned to Normal Flow', 'operational');
+      }
+    }
+    prevScenarioRef.current = currentScenario;
+  }, [currentScenario, pushNotice]);
+
   if (!snapshot) return null;
 
   const { config, routes, buses, kpis, routePerformance, bunchingTrend, traciStatus } = snapshot;
+
+  // Compute the active scenario effect (null for NORMAL_FLOW).
+  const activeEffect = SCENARIO_EFFECTS[config.trafficScenario] ?? null;
+  const affectedIds = affectedRouteIds(activeEffect, routes.map((r) => r.routeId));
 
   const handleSelectBus = (busId: string | null) => {
     setSelectedBusId(busId);
@@ -681,7 +755,77 @@ export const LiveNetworkPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Scenario-active chip — Requirement 7.1, 7.2, 7.3 */}
+        {activeEffect !== null && (
+          <div className="shrink-0 border-b border-amber-200 bg-amber-50 px-3 py-1.5">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+              <span className="text-xs font-semibold text-amber-900">
+                {activeEffect.label}
+              </span>
+              <span className="text-[11px] text-amber-700">
+                — edge speeds -{activeEffect.speedReductionPct}% · headway +{activeEffect.headwayImpactPct}% predicted
+              </span>
+              <button
+                type="button"
+                onClick={() => setScenarioChipExpanded((v) => !v)}
+                className="ml-auto inline-flex items-center gap-0.5 rounded border border-amber-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer shrink-0"
+                aria-expanded={scenarioChipExpanded}
+              >
+                {scenarioChipExpanded ? (
+                  <>Less <ChevronUp className="h-3 w-3" /></>
+                ) : (
+                  <>Routes <ChevronDown className="h-3 w-3" /></>
+                )}
+              </button>
+            </div>
+            {scenarioChipExpanded && (
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {affectedIds.length === 0 ? (
+                  <span className="text-[11px] text-amber-700 italic">All routes affected</span>
+                ) : (
+                  affectedIds.map((routeId) => {
+                    const route = routes.find((r) => r.routeId === routeId);
+                    return (
+                      <span
+                        key={routeId}
+                        className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
+                        style={{ backgroundColor: route?.color ?? '#78716c' }}
+                      >
+                        {route?.shortName ?? routeId}
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="relative flex-1 min-h-[260px] w-full">
+          {/* Active incident zone overlay — Requirement 5.3 */}
+          {activeIncidents.length > 0 && (
+            <div className="absolute top-0 left-0 right-0 z-10 border-b border-red-200 bg-red-50 px-3 py-1.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-red-600" aria-hidden="true" />
+                <span className="text-xs font-semibold text-red-900">
+                  {activeIncidents.length === 1
+                    ? 'Active corridor incident'
+                    : `${activeIncidents.length} active corridor incidents`}
+                </span>
+                <span className="text-[11px] text-red-700">—</span>
+                {activeIncidents.map((inc) => (
+                  <span
+                    key={inc.incidentId}
+                    className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-red-800"
+                  >
+                    {inc.corridorName || inc.corridorId}
+                    <span className="font-normal text-red-500">· {inc.incidentType}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           {Boolean(mapsApiKey && mapsApiKey.startsWith('AIza') && mapsApiKey.length > 20) ? (
             <APIProvider
               apiKey={mapsApiKey}

@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiUrl, wsUrl as buildWsUrl } from '../lib/apiConfig';
+import { playCriticalCue } from '../lib/alertCue';
 import { authFetch } from '../lib/firebase';
+import {
+  initialStackState,
+  reduceStack,
+  type NotificationCategory,
+  type NotificationItem,
+  type NotificationLevel,
+  type StackState,
+} from '../shared/notificationStack';
 import type {
   DemandRegime,
   HoldingPolicy,
@@ -11,12 +20,6 @@ import type {
   WsServerMessage,
 } from '../shared/types';
 
-export interface NoticeBanner {
-  id: number;
-  level: 'info' | 'warning' | 'error';
-  message: string;
-}
-
 export function useTransitStream() {
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
   const [wsConnected, setWsConnected] = useState(false);
@@ -24,9 +27,46 @@ export function useTransitStream() {
   const [runtimeMapsKey, setRuntimeMapsKey] = useState('');
   const [clientConfigLoaded, setClientConfigLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<NoticeBanner | null>(null);
+
+  // Notification stack (task 4.4, ui-ux-hardening): reducer-backed visible
+  // stack plus session alert history, clock-injected through reduceStack.
+  const [stackState, setStackState] = useState<StackState>(initialStackState);
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimerRef = useRef<number | null>(null);
+  const backendHealthyRef = useRef(true);
+  const traciConnectedRef = useRef<boolean | null>(null);
+  const bunchingSeverityRef = useRef<'NONE' | 'WARNING' | 'SEVERE'>('NONE');
+  const seenHoldEventIdsRef = useRef<Set<string> | null>(null);
+
+  const pushNotice = useCallback(
+    (
+      level: NotificationLevel,
+      message: string,
+      category: NotificationCategory = 'system',
+    ) => {
+      setStackState((prev) =>
+        reduceStack(prev, { type: 'push', item: { level, category, message } }, Date.now()),
+      );
+      if (level === 'critical') playCriticalCue();
+    },
+    [],
+  );
+
+  const dismissNotice = useCallback((id: string) => {
+    setStackState((prev) => reduceStack(prev, { type: 'dismiss', id }, Date.now()));
+  }, []);
+
+  const clearAlertHistory = useCallback(() => {
+    setStackState((prev) => reduceStack(prev, { type: 'clearHistory' }, Date.now()));
+  }, []);
+
+  // 1-second tick expires info/warning items past AUTO_DISMISS_MS.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setStackState((prev) => reduceStack(prev, { type: 'tick' }, Date.now()));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const [runHistory, setRunHistory] = useState<any[]>(() => {
     try {
@@ -69,17 +109,24 @@ export function useTransitStream() {
       setSnapshot(data);
       persistSnapshotRun(data);
       setHttpHealthy(true);
+      backendHealthyRef.current = true;
       setError(null);
       return true;
     } catch (err) {
       if ((err as { name?: string })?.name === 'AbortError') return false;
+      const reason =
+        err instanceof Error ? err.message : 'Unable to reach simulation server.';
       setHttpHealthy(false);
-      setError((prev) =>
-        prev ?? (err instanceof Error ? err.message : 'Unable to reach simulation server.')
-      );
+      setError((prev) => prev ?? reason);
+      // One system-category error per healthy -> unhealthy transition so the
+      // polling fallback never floods the stack.
+      if (backendHealthyRef.current) {
+        backendHealthyRef.current = false;
+        pushNotice('error', `Backend unreachable: ${reason}`, 'system');
+      }
       return false;
     }
-  }, [persistSnapshotRun]);
+  }, [persistSnapshotRun, pushNotice]);
 
   const sendCommand = useCallback(async (cmd: WsClientMessage): Promise<boolean> => {
     try {
@@ -100,29 +147,26 @@ export function useTransitStream() {
 
       const payload = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.status === 401) {
-        setNotice({
-          id: Date.now(),
-          level: 'warning',
-          message: 'Sign in with Google from the top bar to control the live simulation.',
-        });
+        pushNotice(
+          'warning',
+          'Sign in with Google from the top bar to control the live simulation.',
+          'system',
+        );
       } else if (res.status === 403) {
-        setNotice({
-          id: Date.now(),
-          level: 'error',
-          message: payload.error || 'Your current role does not permit live dispatch controls.',
-        });
+        pushNotice(
+          'error',
+          payload.error || 'Your current role does not permit live dispatch controls.',
+          'system',
+        );
       } else if (payload.error) {
-        setNotice({
-          id: Date.now(),
-          level: 'error',
-          message: payload.error,
-        });
+        pushNotice('error', payload.error, 'system');
       }
       return false;
     } catch {
+      pushNotice('error', 'Dispatch command could not reach the backend.', 'system');
       return false;
     }
-  }, [persistSnapshotRun]);
+  }, [persistSnapshotRun, pushNotice]);
 
   useEffect(() => {
     let unmounted = false;
@@ -175,7 +219,7 @@ export function useTransitStream() {
               persistSnapshotRun(msg.payload);
               setHttpHealthy(true);
             } else if (msg.type === 'notice') {
-              setNotice({ id: Date.now(), level: msg.level, message: msg.message });
+              pushNotice(msg.level, msg.message, 'system');
             }
           } catch {
             // Ignore malformed WS packets
@@ -207,7 +251,63 @@ export function useTransitStream() {
       }
       wsRef.current?.close();
     };
-  }, [fetchSnapshot, persistSnapshotRun]);
+  }, [fetchSnapshot, persistSnapshotRun, pushNotice]);
+
+  // Snapshot-driven operational notifications (task 4.4): SUMO link
+  // transitions, bunching escalation to SEVERE, and hold acknowledgments.
+  useEffect(() => {
+    if (!snapshot) return;
+
+    const connected = snapshot.traciStatus?.connected === true;
+    const prevConnected = traciConnectedRef.current;
+    traciConnectedRef.current = connected;
+    if (prevConnected !== null && prevConnected !== connected) {
+      if (connected) {
+        pushNotice('info', 'SUMO TraCI link restored — live street data resumed.', 'system');
+      } else {
+        pushNotice(
+          'warning',
+          'SUMO TraCI link lost — falling back to internal physics simulation.',
+          'system',
+        );
+      }
+    }
+
+    const severe =
+      (snapshot.corridorKpis ?? []).some((kpi) => kpi.bunchingSeverity?.worstSeverity === 'SEVERE') ||
+      (snapshot.bunchingTrend.length > 0 &&
+        snapshot.bunchingTrend[snapshot.bunchingTrend.length - 1].spacingBunchedCount > 0 &&
+        snapshot.kpis.spacingBunchedCount >= Math.max(2, Math.floor(snapshot.kpis.totalBuses / 5)));
+    const severity: 'NONE' | 'WARNING' | 'SEVERE' = severe
+      ? 'SEVERE'
+      : (snapshot.corridorKpis ?? []).some((kpi) => kpi.bunchingSeverity?.worstSeverity === 'WARNING') ||
+          (snapshot.bunchingTrend.length > 0 &&
+            snapshot.bunchingTrend[snapshot.bunchingTrend.length - 1].spacingBunchedCount > 0)
+      ? 'WARNING'
+      : 'NONE';
+    if (severity === 'SEVERE' && bunchingSeverityRef.current !== 'SEVERE') {
+      pushNotice(
+        'error',
+        'Corridor bunching escalated to SEVERE — CP-SAT intervention recommended',
+        'operational',
+      );
+    }
+    bunchingSeverityRef.current = severity;
+
+    const events = snapshot.holdingEvents ?? [];
+    if (seenHoldEventIdsRef.current === null) {
+      // Baseline the existing hold log once so only new holds notify.
+      seenHoldEventIdsRef.current = new Set(events.map((event) => event.id));
+    } else {
+      const seen = seenHoldEventIdsRef.current;
+      for (const event of events) {
+        if (!seen.has(event.id)) {
+          seen.add(event.id);
+          pushNotice('info', `Hold applied to ${event.busId}`, 'operational');
+        }
+      }
+    }
+  }, [snapshot, pushNotice]);
 
   useEffect(() => {
     if (wsConnected) return;
@@ -240,10 +340,15 @@ export function useTransitStream() {
     runtimeMapsKey,
     clientConfigLoaded,
     error,
-    notice,
-    dismissNotice: () => setNotice(null),
-    pushNotice: (level: NoticeBanner['level'], message: string) =>
-      setNotice({ id: Date.now(), level, message }),
+    // Notification stack API (task 4.4).
+    notifications: stackState.visible,
+    alertHistory: stackState.history,
+    clearAlertHistory,
+    // Compatibility view of the oldest visible notification for surfaces
+    // still reading a single notice slot (replaced fully by task 4.6).
+    notice: (stackState.visible[0] as NotificationItem | null) ?? null,
+    dismissNotice,
+    pushNotice,
     refreshSnapshot,
     setRunning: (running: boolean) => sendCommand({ type: 'sim:setRunning', running }),
     setSpeed: (speedMultiplier: number) => sendCommand({ type: 'sim:setSpeed', speedMultiplier }),
@@ -262,9 +367,17 @@ export function useTransitStream() {
       sendCommand({ type: 'control:setAutoEqualize', enabled }),
     setHoldingPolicy: (policy: HoldingPolicy) =>
       sendCommand({ type: 'control:setHoldingPolicy', policy }),
-    applyHold: (busId: string, holdSec: number) =>
-      sendCommand({ type: 'control:applyHold', busId, holdSec }),
-    releaseHold: (busId: string) => sendCommand({ type: 'control:releaseHold', busId }),
+    applyHold: async (busId: string, holdSec: number) => {
+      const ok = await sendCommand({ type: 'control:applyHold', busId, holdSec });
+      // Applied-hold acknowledgments also arrive via holdingEvents; release
+      // events do not, so acknowledge them here.
+      return ok;
+    },
+    releaseHold: async (busId: string) => {
+      const ok = await sendCommand({ type: 'control:releaseHold', busId });
+      if (ok) pushNotice('info', `Hold released from ${busId}`, 'operational');
+      return ok;
+    },
     setSourceMode: (sourceMode: SimSourceMode) =>
       sendCommand({ type: 'sim:setSourceMode', sourceMode }),
   };

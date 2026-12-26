@@ -13,6 +13,7 @@ import { StudioPage } from './pages/StudioPage';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { NetworkHealthDashboardPage } from './pages/NetworkHealthDashboardPage';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
         }
       >
         <Route path="/" element={<Navigate to="/live" replace />} />
+        <Route path="/dashboard" element={<NetworkHealthDashboardPage />} />
         <Route path="/live" element={<LiveNetworkPage />} />
         <Route path="/fleet" element={<FleetPage />} />
         <Route path="/planning" element={<PlanningPage />} />

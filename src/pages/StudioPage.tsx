@@ -48,7 +48,7 @@ export const StudioPage: React.FC = () => {
 
   return (
     <div className="h-full overflow-y-auto bg-slate-50">
-      <div className="mx-auto max-w-6xl px-6 pt-6 space-y-4">
+      <div className="mx-auto max-w-6xl px-6 pt-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-bold tracking-tight text-slate-900">

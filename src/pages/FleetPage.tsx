@@ -19,8 +19,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTransit } from '../context/TransitStreamContext';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
-import { apiUrl } from '../lib/apiConfig';
 import { authFetch } from '../lib/firebase';
+import { mergeFleetLiveFields, isPendingLiveSync } from '../shared/fleetLiveMerge';
 import type { TransitRoute } from '../shared/types';
 
 export type FleetBusStatus =
@@ -110,6 +110,13 @@ export const FleetPage: React.FC = () => {
   const [history, setHistory] = useState<BusHistoryRow[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
+  // Snapshot-derived live fields (task 5.3, ui-ux-hardening)
+  const snapshotBuses = useMemo(() => snapshot?.buses ?? [], [snapshot]);
+  const snapshotBusIds = useMemo(
+    () => new Set(snapshotBuses.map((b) => b.busId)),
+    [snapshotBuses],
+  );
+
   const [filterStatus, setFilterStatus] = useState<'ALL' | FleetBusStatus>('ALL');
   const [filterRoute, setFilterRoute] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -144,18 +151,27 @@ export const FleetPage: React.FC = () => {
       ]);
       if (busesRes.ok) {
         const data = (await busesRes.json()) as FleetBusRow[];
-        setBuses(data);
-        setSelectedRowBusId((prev) => prev ?? (data[0]?.busId ?? null));
+        const merged = mergeFleetLiveFields(data, snapshotBuses);
+        setBuses(merged);
+        setSelectedRowBusId((prev) => prev ?? (merged[0]?.busId ?? null));
       }
       if (depotsRes.ok) {
         const dList = (await depotsRes.json()) as DepotRow[];
         setDepots(dList);
         if (dList[0]) setNewDepotId((prev) => prev || dList[0].depotId);
+      } else {
+        pushNotice('error', 'Could not load depot list from the server.', 'system');
       }
+    } catch (err) {
+      pushNotice(
+        'error',
+        err instanceof Error ? err.message : 'Failed to load fleet and depot data.',
+        'system',
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [snapshotBuses, pushNotice]);
 
   const fetchBusHistory = useCallback(async (busId: string) => {
     setLoadingHistory(true);
@@ -174,6 +190,12 @@ export const FleetPage: React.FC = () => {
   useEffect(() => {
     void fetchBusesAndDepots();
   }, [fetchBusesAndDepots]);
+
+  // Re-apply live enrichment whenever the snapshot updates without re-fetching from the API.
+  useEffect(() => {
+    if (snapshotBuses.length === 0) return;
+    setBuses((prev) => mergeFleetLiveFields(prev, snapshotBuses));
+  }, [snapshotBuses]);
 
   const selectedBus = useMemo(
     () => buses.find((b) => b.busId === selectedBusId) ?? null,
@@ -258,10 +280,9 @@ export const FleetPage: React.FC = () => {
         } (PostgreSQL & SUMO synced).`,
       });
     } catch (err) {
-      setFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Assignment failed.',
-      });
+      const message = err instanceof Error ? err.message : 'Assignment failed.';
+      setFeedback({ type: 'err', text: message });
+      pushNotice('error', message, 'system');
     } finally {
       setSubmitting(false);
     }
@@ -294,8 +315,12 @@ export const FleetPage: React.FC = () => {
       setAddModalOpen(false);
       setNewFleetCode('');
       setNewPlate('');
-      await Promise.all([fetchBusesAndDepots(), refreshSnapshot()]);
+      // Prepend the returned bus row immediately so it appears in the roster
+      // before the snapshot confirms its live sync (Req 4.3).
+      const newBusRow = mergeFleetLiveFields([data.bus as FleetBusRow], snapshotBuses)[0];
+      setBuses((prev) => [newBusRow, ...prev]);
       setSelectedRowBusId(data.bus.busId);
+      await refreshSnapshot();
       pushNotice(
         'info',
         `Commissioned ${data.bus.fleetCode} into PostgreSQL${
@@ -303,7 +328,7 @@ export const FleetPage: React.FC = () => {
         }`
       );
     } catch (err) {
-      pushNotice('error', err instanceof Error ? err.message : 'Failed to commission bus.');
+      pushNotice('error', err instanceof Error ? err.message : 'Failed to commission bus.', 'system');
     } finally {
       setCreating(false);
     }
@@ -488,6 +513,11 @@ export const FleetPage: React.FC = () => {
                               <div className="text-[11px] text-slate-500">
                                 {bus.manufacturer} {bus.model}
                               </div>
+                              {isPendingLiveSync(bus.busId, snapshotBusIds) && bus.status === 'IN_SERVICE' && (
+                                <span className="mt-0.5 inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                  Pending SUMO sync
+                                </span>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -650,9 +680,9 @@ export const FleetPage: React.FC = () => {
                         onChange={(e) => setAssignRouteId(e.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
                       >
-                        {routes.map((r) => (
+                        {(snapshot?.routes ?? []).map((r) => (
                           <option key={r.routeId} value={r.routeId}>
-                            {r.shortName} · {r.longName}
+                            {r.shortName} — {r.longName}
                           </option>
                         ))}
                       </select>
@@ -773,7 +803,7 @@ export const FleetPage: React.FC = () => {
                     })}
                     {!loadingHistory && history.length === 0 && (
                       <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                        No historical line assignments recorded for this unit.
+                        No assignment history for this bus yet.
                       </div>
                     )}
                   </div>
@@ -842,17 +872,23 @@ export const FleetPage: React.FC = () => {
                 <label className="mb-1 block text-[11px] font-medium text-slate-600">
                   Home Depot *
                 </label>
-                <select
-                  value={newDepotId}
-                  onChange={(e) => setNewDepotId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
-                >
-                  {depots.map((d) => (
-                    <option key={d.depotId} value={d.depotId}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
+                {depots.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-slate-200 px-3 py-2 text-xs text-slate-500">
+                    No depots configured. Casablanca depots seed automatically on startup.
+                  </p>
+                ) : (
+                  <select
+                    value={newDepotId}
+                    onChange={(e) => setNewDepotId(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  >
+                    {depots.map((d) => (
+                      <option key={d.depotId} value={d.depotId}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-medium text-slate-600">

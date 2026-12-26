@@ -1,8 +1,8 @@
-import test from 'node:test';
+import { it } from 'vitest';
 import assert from 'node:assert/strict';
 import { getPermissionsForRole, isRoleAllowed } from './rbacPolicy.ts';
 
-test('getPermissionsForRole grants appropriate capabilities per role', () => {
+it('getPermissionsForRole grants appropriate capabilities per role', () => {
   const guest = getPermissionsForRole(null);
   assert.equal(guest.canAuditCompliance, true);
   assert.equal(guest.canOperateLiveSim, false);
@@ -29,7 +29,7 @@ test('getPermissionsForRole grants appropriate capabilities per role', () => {
   assert.equal(admin.canManageUsers, true);
 });
 
-test('isRoleAllowed enforces allow-list strictly', () => {
+it('isRoleAllowed enforces allow-list strictly', () => {
   assert.equal(isRoleAllowed('PLANNER', ['ADMIN', 'PLANNER']), true);
   assert.equal(isRoleAllowed('DISPATCHER', ['ADMIN', 'PLANNER']), false);
 });
