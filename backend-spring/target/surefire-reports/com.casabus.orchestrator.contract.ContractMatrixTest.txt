@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.casabus.orchestrator.contract.ContractMatrixTest
+-------------------------------------------------------------------------------
+Tests run: 81, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.860 s -- in com.casabus.orchestrator.contract.ContractMatrixTest

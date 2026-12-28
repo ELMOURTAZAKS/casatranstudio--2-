@@ -1,0 +1,20 @@
+-------------------------------------------------------------------------------
+Test set: com.casabus.orchestrator.security.FirebaseUserResolverTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.140 s <<< FAILURE! -- in com.casabus.orchestrator.security.FirebaseUserResolverTest
+com.casabus.orchestrator.security.FirebaseUserResolverTest.rejectsUnknownUidAsUnauthorizedInsteadOfDefaultingARole -- Time elapsed: 0.062 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <com.casabus.orchestrator.security.UnresolvedOperatorException> but was: <java.lang.NullPointerException>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:67)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3115)
+	at com.casabus.orchestrator.security.FirebaseUserResolverTest.rejectsUnknownUidAsUnauthorizedInsteadOfDefaultingARole(FirebaseUserResolverTest.java:93)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Caused by: java.lang.NullPointerException: Cannot invoke "com.casabus.orchestrator.domain.jpa.UserEntity.getEmail()" because "user" is null
+	at com.casabus.orchestrator.security.FirebaseUserResolver.resolve(FirebaseUserResolver.java:40)
+	at com.casabus.orchestrator.security.FirebaseUserResolverTest.lambda$rejectsUnknownUidAsUnauthorizedInsteadOfDefaultingARole$0(FirebaseUserResolverTest.java:94)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:53)
+	... 6 more
+

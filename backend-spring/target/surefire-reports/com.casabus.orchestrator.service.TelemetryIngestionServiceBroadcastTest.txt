@@ -1,0 +1,16 @@
+-------------------------------------------------------------------------------
+Test set: com.casabus.orchestrator.service.TelemetryIngestionServiceBroadcastTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.109 s <<< FAILURE! -- in com.casabus.orchestrator.service.TelemetryIngestionServiceBroadcastTest
+com.casabus.orchestrator.service.TelemetryIngestionServiceBroadcastTest.broadcastEnvelopeCarriesCorridorKpisWithRequiredKeys -- Time elapsed: 0.015 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: corridor KPI block missing key segmentEtaAvailable ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.casabus.orchestrator.service.TelemetryIngestionServiceBroadcastTest.broadcastEnvelopeCarriesCorridorKpisWithRequiredKeys(TelemetryIngestionServiceBroadcastTest.java:150)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

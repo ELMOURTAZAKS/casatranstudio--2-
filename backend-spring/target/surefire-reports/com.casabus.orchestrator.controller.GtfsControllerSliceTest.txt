@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.casabus.orchestrator.controller.GtfsControllerSliceTest
+-------------------------------------------------------------------------------
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.501 s -- in com.casabus.orchestrator.controller.GtfsControllerSliceTest
