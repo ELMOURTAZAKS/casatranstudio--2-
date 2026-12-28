@@ -761,26 +761,48 @@ export class BusNetworkSimulator {
   }
 
   private accumulateStopPassengers(simDt: number): void {
-    const demandScale = DEMAND_RATES[this.config.demandRegime];
     const scenario = this.config.trafficScenario;
+    const regime = this.config.demandRegime;
     for (const route of this.routes) {
       for (const stop of route.stops) {
+        // Use per-stop demand profile if available (from casablanca-seed.json demandProfile),
+        // otherwise fall back to global DEMAND_RATES scale.
+        const profile = (stop as any).demandProfile as {
+          morningPeakMultiplier?: number;
+          eveningSurgeMultiplier?: number;
+          middayMultiplier?: number;
+          offPeakMultiplier?: number;
+          baseMultiplier?: number;
+        } | undefined;
+
+        let demandScale: number;
+        if (profile) {
+          demandScale = regime === 'MORNING_PEAK' ? (profile.morningPeakMultiplier ?? 1.5)
+            : regime === 'EVENING_SURGE' ? (profile.eveningSurgeMultiplier ?? 1.75)
+            : regime === 'MIDDAY' ? (profile.middayMultiplier ?? 1.0)
+            : regime === 'OFF_PEAK' ? (profile.offPeakMultiplier ?? 0.65)
+            : (profile.baseMultiplier ?? 1.0);
+        } else {
+          demandScale = DEMAND_RATES[regime];
+        }
+
+        // Scenario overlays on top of per-stop demand
         let scenarioStopScale = 1.0;
         if (scenario === 'HUB_EVENT_SURGE' && stop.isControlPoint) {
-          scenarioStopScale = 2.45;
+          scenarioStopScale = 1.8; // was 2.45 — tempered because profiles already boost hubs
         } else if (scenario === 'DOWNTOWN_GRIDLOCK' && stop.isControlPoint) {
-          scenarioStopScale = 1.25;
+          scenarioStopScale = 1.2;
         } else if (scenario === 'CORRIDOR_INCIDENT') {
-          scenarioStopScale = 1.15;
+          scenarioStopScale = 0.85; // incident reduces passengers at affected stops
         }
 
         const expectedArrivals =
           (stop.arrivalRatePaxPerMin / 60) * demandScale * scenarioStopScale * simDt;
-        const accKey = `${route.routeId}:${stop.stopId}`;
+        const accKey = `\${route.routeId}:\${stop.stopId}`;
         const accumulated = (this.stopFractionalPax[accKey] ?? 0) + expectedArrivals;
         const arrivals = Math.floor(accumulated);
         this.stopFractionalPax[accKey] = accumulated - arrivals;
-        stop.waitingPassengers = Math.min(60, stop.waitingPassengers + arrivals);
+        stop.waitingPassengers = Math.min(80, stop.waitingPassengers + arrivals);
       }
     }
   }
@@ -882,6 +904,8 @@ export class BusNetworkSimulator {
       scheduledSimTimeSec,
       delaySec,
       boardingPax: boarding,
+      // Store cumulative route distance — MQTT publisher computes segment distance from adjacent records
+      distMeters: Math.round(directedDist),
     });
     if (bus.stopPassages.length > 35) bus.stopPassages.shift();
 
@@ -1220,17 +1244,17 @@ export class BusNetworkSimulator {
         const prevD = route.stops[target.lastPassedStopIndex]?.distanceAlongRouteMeters ?? 0;
         const nextD =
           route.stops[target.nextStopIndex]?.distanceAlongRouteMeters ?? route.totalLengthMeters;
-        target.segmentProgressPct = Math.round(
-          Math.max(
-            0,
-            Math.min(
-              100,
-              (Math.abs(target.distanceAlongRouteMeters - prevD) /
-                Math.max(1, Math.abs(nextD - prevD))) *
-                100
-            )
-          )
+        const traciSegSpan = Math.max(1, Math.abs(nextD - prevD));
+        const traciDistPct = Math.max(
+          0,
+          Math.min(100, (Math.abs(target.distanceAlongRouteMeters - prevD) / traciSegSpan) * 100)
         );
+        // Blend with time-based progress to keep bar aligned with ETA countdown
+        const traciEtaSec = target.predictions?.nextStopEtaSec ?? 999;
+        const traciBaseSpeedMps = Math.max(3.5, (route.baseSpeedKmh * 1000) / 3600);
+        const traciSchedSegSec = Math.max(10, traciSegSpan / traciBaseSpeedMps);
+        const traciTimePct = Math.max(0, Math.min(100, (1 - traciEtaSec / traciSchedSegSec) * 100));
+        target.segmentProgressPct = Math.round(traciDistPct * 0.6 + traciTimePct * 0.4);
       } else {
         target.lat = v.lat;
         target.lng = v.lng;
@@ -1543,6 +1567,9 @@ export class BusNetworkSimulator {
           );
 
           if (isTerminus) {
+            // Preserve the terminus stop passage that processStopArrival just pushed,
+            // so the roadmap of the new trip starts from the terminus as its first passed stop.
+            const terminusPassage = bus.stopPassages[bus.stopPassages.length - 1];
             const flipToInbound = bus.direction === 'OUTBOUND';
             bus.direction = flipToInbound ? 'INBOUND' : 'OUTBOUND';
             bus.tripCount = (bus.tripCount ?? 1) + 1;
@@ -1566,6 +1593,8 @@ export class BusNetworkSimulator {
             bus.passengerLoad = turnBoard;
             bus.dwellRemainingSec = 18;
             bus.state = 'LAYOVER';
+            // Reset passage history for the new trip, keeping only the terminus anchor.
+            bus.stopPassages = terminusPassage ? [terminusPassage] : [];
           } else {
             bus.lastPassedStopIndex = bus.nextStopIndex;
             bus.lastPassedStopName = nextStop.stopName;
@@ -1586,6 +1615,7 @@ export class BusNetworkSimulator {
           bus.nextStopName = route.stops[bus.nextStopIndex]?.stopName ?? bus.terminusStopName;
           bus.dwellRemainingSec = 18;
           bus.state = 'LAYOVER';
+          bus.stopPassages = [];
         } else if (bus.direction === 'INBOUND' && nextDist <= 0) {
           nextDist = 0;
           bus.direction = 'OUTBOUND';
@@ -1598,6 +1628,7 @@ export class BusNetworkSimulator {
           bus.nextStopName = route.stops[bus.nextStopIndex]?.stopName ?? bus.terminusStopName;
           bus.dwellRemainingSec = 18;
           bus.state = 'LAYOVER';
+          bus.stopPassages = [];
         }
 
         bus.distanceAlongRouteMeters = Math.max(0, Math.min(route.totalLengthMeters, nextDist));
@@ -1612,12 +1643,16 @@ export class BusNetworkSimulator {
         const upcomingStopDist =
           route.stops[bus.nextStopIndex]?.distanceAlongRouteMeters ?? route.totalLengthMeters;
         const segSpan = Math.max(1, Math.abs(upcomingStopDist - prevStopDist));
-        bus.segmentProgressPct = Math.round(
-          Math.max(
-            0,
-            Math.min(100, (Math.abs(bus.distanceAlongRouteMeters - prevStopDist) / segSpan) * 100)
-          )
+        const distBasedPct = Math.max(
+          0,
+          Math.min(100, (Math.abs(bus.distanceAlongRouteMeters - prevStopDist) / segSpan) * 100)
         );
+        // Blend distance-based progress with time-based progress so the bar correlates
+        // with the ETA countdown rather than just physical position.
+        const nextEtaSec = bus.predictions?.nextStopEtaSec ?? 999;
+        const schedSegSec = Math.max(10, segSpan / baseSpeedMps);
+        const timeBasedPct = Math.max(0, Math.min(100, (1 - nextEtaSec / schedSegSec) * 100));
+        bus.segmentProgressPct = Math.round(distBasedPct * 0.6 + timeBasedPct * 0.4);
 
         const geo = positionAlongShape(route.shape, bus.distanceAlongRouteMeters);
         bus.lat = geo.lat;
@@ -1750,9 +1785,15 @@ export class BusNetworkSimulator {
 
           const ratio = current.forwardHeadwaySec / Math.max(60, route.scheduledHeadwaySec);
           let status: BunchingStatus = 'NOMINAL';
-          if (hasLeadSameDir && (ratio < 0.42 || current.isSpacingBunched)) {
+          // Thresholds tuned for Casablanca urban corridors:
+          // BUNCHED: headway < 25% of scheduled OR physical gap < 100m
+          // CONVERGING: headway 25–50% of scheduled (approaching bunching)
+          // These are less aggressive than the previous 0.42/0.72 thresholds
+          // which flagged buses 2+ km apart as CONVERGING.
+          current.isSpacingBunched = hasLeadSameDir && fwdDist < 100;
+          if (hasLeadSameDir && (ratio < 0.25 || current.isSpacingBunched)) {
             status = 'BUNCHED';
-          } else if (hasLeadSameDir && ratio < 0.72) {
+          } else if (hasLeadSameDir && ratio < 0.50) {
             status = 'CONVERGING';
           }
           current.bunchingStatus = status;

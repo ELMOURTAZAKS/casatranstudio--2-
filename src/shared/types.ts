@@ -94,6 +94,9 @@ export interface StopPassageRecord {
   scheduledSimTimeSec: number;
   delaySec: number;
   boardingPax: number;
+  distMeters?: number;        // segment distance from route origin to this stop
+  actualTravelSec?: number;   // actual time since previous stop (ground-truth ETA label)
+  kinematicBaseSec?: number;  // minimum possible time = distMeters / speed
 }
 
 export interface BusPredictions {

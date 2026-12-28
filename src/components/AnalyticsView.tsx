@@ -360,25 +360,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   Real-time bus positions, stop headways, and passenger dwell time per stop
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+              <select
+                value={corridorId}
+                onChange={(e) => { setCorridorId(e.target.value); setSelectedStopId(''); }}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 cursor-pointer"
+              >
                 {routes.map((r) => (
-                  <button
-                    key={r.routeId}
-                    type="button"
-                    onClick={() => {
-                      setCorridorId(r.routeId);
-                      setSelectedStopId('');
-                    }}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      activeCorridor.routeId === r.routeId
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {r.shortName}
-                  </button>
+                  <option key={r.routeId} value={r.routeId}>
+                    {r.shortName} — {r.longName}
+                  </option>
                 ))}
-              </div>
+              </select>
             </div>
 
             {/* Buskit 1-D Corridor Schematic */}

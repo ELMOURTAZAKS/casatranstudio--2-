@@ -45,6 +45,19 @@ export function formatSec(sec: number): string {
   return `${m}m ${String(rem).padStart(2, '0')}s`;
 }
 
+/** Format a signed delay value for the roadmap badge.
+ *  |sec| < 60  → "+42s" / "-18s"
+ *  |sec| >= 60 → "+4m 35s" / "-2m" (omits seconds component when rem===0)
+ */
+export function formatDelay(sec: number): string {
+  const abs = Math.abs(sec);
+  const sign = sec >= 0 ? '+' : '-';
+  if (abs < 60) return `${sign}${abs}s`;
+  const m = Math.floor(abs / 60);
+  const s = abs % 60;
+  return s === 0 ? `${sign}${m}m` : `${sign}${m}m ${String(s).padStart(2, '0')}s`;
+}
+
 export function formatClockTime(baseSec: number, offsetSec: number): string {
   const total = ((Math.round(baseSec + offsetSec) % 86400) + 86400) % 86400;
   const h = Math.floor(total / 3600);
@@ -296,7 +309,12 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                       · {bus.lastPassedStopName} → {bus.nextStopName}
                     </span>
                     <span className="tabular-nums text-slate-700 font-medium whitespace-nowrap">
-                      {formatSec(bus.predictions.nextStopEtaSec)} · {bus.predictions.bunchingProbability}%
+                      {formatSec(bus.predictions.nextStopEtaSec)} · {(() => {
+                        const r = bus.scheduledHeadwaySec > 0 ? bus.forwardHeadwaySec / bus.scheduledHeadwaySec : 1;
+                        if (bus.bunchingStatus === 'BUNCHED') return `${Math.min(99, Math.max(90, Math.round(99 - r * 10)))}% bunching risk`;
+                        if (bus.bunchingStatus === 'CONVERGING') return `${Math.min(89, Math.max(50, Math.round(89 - (r - 0.25) * 100)))}% bunching risk`;
+                        return `${Math.min(45, Math.max(2, bus.predictions.bunchingProbability))}% bunching risk`;
+                      })()}
                     </span>
                   </div>
                 </button>
@@ -410,7 +428,12 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
         >
           <span>{statusMeta.label}</span>
           <span className="tabular-nums font-semibold">
-            {pred.bunchingProbability}% bunch risk
+            {(() => {
+              const r = selectedBus.scheduledHeadwaySec > 0 ? selectedBus.forwardHeadwaySec / selectedBus.scheduledHeadwaySec : 1;
+              if (selectedBus.bunchingStatus === 'BUNCHED') return `${Math.min(99, Math.max(90, Math.round(99 - r * 10)))}% bunching risk`;
+              if (selectedBus.bunchingStatus === 'CONVERGING') return `${Math.min(89, Math.max(50, Math.round(89 - (r - 0.25) * 100)))}% bunching risk`;
+              return `${Math.min(45, Math.max(2, pred.bunchingProbability))}% bunching risk`;
+            })()}
           </span>
         </div>
 
@@ -418,7 +441,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
           <div className="flex items-center gap-1 text-slate-600">
             <Gauge className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <span className="tabular-nums font-semibold text-slate-900">
-              {selectedBus.speedKmh.toFixed(1)} km/h
+              {(selectedBus.speedKmh ?? 0).toFixed(1)} km/h
             </span>
           </div>
           <div className="flex items-center gap-1 text-slate-600">
@@ -472,7 +495,8 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                   {formatSec(pred.nextStopEtaSec)}
                 </div>
                 <div className="tabular-nums text-[10px] text-blue-700/80">
-                  ETA {formatClockTime(simClockBaseSec, simTimeSec + pred.nextStopEtaSec)} · ±{pred.nextStopCi90Sec}s
+                  ETA {formatClockTime(simClockBaseSec, simTimeSec + pred.nextStopEtaSec)}
+                  {pred.nextStopCi90Sec <= pred.nextStopEtaSec && ` · ±${formatSec(pred.nextStopCi90Sec)}`}
                 </div>
               </div>
 
@@ -523,11 +547,10 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                 })()}
                 {/* 1. Passed Stops */}
                 {selectedBus.stopPassages.map((pass, pIdx) => {
-                  const elapsedSec = Math.max(0, Math.round(simTimeSec - pass.actualSimTimeSec));
                   const delayBadge =
-                    pass.delaySec > 15
+                    pass.delaySec > 30
                       ? `text-red-700`
-                      : pass.delaySec < -15
+                      : pass.delaySec < -30
                       ? `text-amber-700`
                       : `text-emerald-700`;
 
@@ -551,19 +574,15 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                           <div className="tabular-nums text-[11px] text-slate-500">
                             {(() => {
                               const dwellSec = Math.round(4 + pass.boardingPax * 1.85);
-                              const alightingPax = Math.round(2 + (selectedBus.capacity * 0.19));
                               const deptTime = formatClockTime(simClockBaseSec, pass.actualSimTimeSec + dwellSec);
                               return (
-                                <>
-                                  <span>Arr: {formatClockTime(simClockBaseSec, pass.actualSimTimeSec)} · Dep: {deptTime} · Dwell: {dwellSec}s</span>
-                                  <span className="text-slate-400"> · +{pass.boardingPax} boarded / −{alightingPax} alighted</span>
-                                </>
+                                <span>Arr: {formatClockTime(simClockBaseSec, pass.actualSimTimeSec)} · Dep: {deptTime} · Dwell: {dwellSec}s</span>
                               );
                             })()}
                           </div>
                         </div>
                         <span className={`tabular-nums text-[11px] font-semibold whitespace-nowrap ${delayBadge}`}>
-                          {pass.delaySec >= 0 ? `+${pass.delaySec}s` : `${pass.delaySec}s`}
+                          {formatDelay(pass.delaySec)}
                         </span>
                       </div>
                     </div>
@@ -588,7 +607,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                         ? `Holding ${Math.ceil(selectedBus.activeHoldRemainingSec)}s`
                         : selectedBus.state === 'BOARDING'
                         ? `Boarding ${Math.ceil(selectedBus.dwellRemainingSec)}s`
-                        : `${selectedBus.speedKmh.toFixed(0)} km/h`}
+                        : `${(selectedBus.speedKmh ?? 0).toFixed(0)} km/h`}
                     </span>
                   </div>
                   <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-blue-100">
@@ -677,7 +696,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                             in {formatSec(st.mlEtaSec)}
                           </div>
                           <div className="tabular-nums text-[10px] text-slate-500">
-                            ±{st.ci90Sec}s · Sched {formatSec(st.scheduledEtaSec)}
+                            {st.ci90Sec <= st.mlEtaSec ? `±${formatSec(st.ci90Sec)} · ` : ''}Sched {formatSec(st.scheduledEtaSec)}
                           </div>
                         </div>
                       </div>
@@ -711,7 +730,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                     {formatSec(pred.nextStopEtaSec)}
                   </div>
                   <div className="mt-0.5 tabular-nums text-[11px] text-slate-500">
-                    ±{pred.nextStopCi90Sec}s CI · Sched {formatSec(pred.nextStopScheduledEtaSec)}
+                    {pred.nextStopCi90Sec <= pred.nextStopEtaSec ? `±${formatSec(pred.nextStopCi90Sec)} CI` : 'CI n/a'} · Sched {formatSec(pred.nextStopScheduledEtaSec)}
                   </div>
                 </div>
 
@@ -723,7 +742,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                     {formatSec(pred.terminusEtaSec)}
                   </div>
                   <div className="mt-0.5 tabular-nums text-[11px] text-slate-500">
-                    ±{pred.terminusCi90Sec}s CI · Dev {pred.scheduleDeviationSec >= 0 ? `+${pred.scheduleDeviationSec}s` : `${pred.scheduleDeviationSec}s`}
+                    {pred.terminusCi90Sec <= pred.terminusEtaSec ? `±${formatSec(pred.terminusCi90Sec)} CI` : 'CI n/a'} · Dev {pred.scheduleDeviationSec >= 0 ? `+${pred.scheduleDeviationSec}s` : `${pred.scheduleDeviationSec}s`}
                   </div>
                 </div>
               </div>
@@ -788,7 +807,7 @@ export const BusInspectorDrawer: React.FC<BusInspectorDrawerProps> = ({
                     {pred.linkSpeedKmh} km/h
                   </div>
                   <div className="tabular-nums text-[11px] text-slate-500">
-                    q-dwell +{pred.stopQImpactSec}s · {selectedBus.congestionIndex.toFixed(2)}x
+                    q-dwell +{pred.stopQImpactSec}s · {(selectedBus.congestionIndex ?? 1).toFixed(2)}x
                   </div>
                 </div>
               </div>

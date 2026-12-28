@@ -61,7 +61,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
-      const res = await authFetch('/api/v1/auth/me');
+      // 5-second timeout — if Spring is slow (JWK cold start, network blip),
+      // we still resolve loading so the app doesn't hang indefinitely.
+      const res = await authFetch('/api/v1/auth/me', {
+        signal: AbortSignal.timeout(5000),
+      });
       if (res.ok) {
         const data = (await res.json()) as {
           user: AuthUserProfile;
@@ -72,23 +76,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSessionState({ outcome: 'ok', reason: null });
         setAuthError(null);
       } else {
-        // Backend-side failure (auth rejection, 5xx, unexpected 4xx).
-        // The Firebase user object is intentionally preserved: only
-        // Firebase's own onAuthStateChanged may clear it. Downstream
-        // consumers read `sessionState` to decide what to render.
         setProfile(null);
         setPermissions(GUEST_PERMISSIONS);
         setSessionState(classifySession(res.status, null));
       }
     } catch (err) {
-      // Network/backend error: keep the Firebase identity, surface the
-      // classified session outcome so the shell can render a retry view.
+      // Network/backend error or timeout — keep the Firebase identity so
+      // the user stays on the app with limited permissions.
       setProfile(null);
       setPermissions(GUEST_PERMISSIONS);
       setSessionState(classifySession(null, err));
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    // Safety net: if Firebase SDK never fires onAuthStateChanged (blocked
+    // network, bad config), clear loading after 6 s so the app isn't frozen.
+    const fallback = setTimeout(() => {
+      setLoading((prev) => {
+        if (prev) {
+          setSessionState(classifySession(null, new Error('Firebase auth timed out')));
+        }
+        return false;
+      });
+    }, 6000);
+    return () => clearTimeout(fallback);
   }, []);
 
   useEffect(() => {

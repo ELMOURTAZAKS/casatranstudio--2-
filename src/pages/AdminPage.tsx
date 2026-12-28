@@ -113,7 +113,7 @@ export const AdminPage: React.FC = () => {
               Operator Directory &amp; Role Assignments ({users.length})
             </h2>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto max-h-64 overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
@@ -177,7 +177,7 @@ export const AdminPage: React.FC = () => {
                 Casablanca Bus Depots ({depots.length})
               </h2>
             </div>
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-slate-100 text-xs max-h-64 overflow-y-auto">
               {depots.map((d) => (
                 <div key={d.depotId} className="py-2.5 flex items-center justify-between">
                   <div>

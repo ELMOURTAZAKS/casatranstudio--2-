@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -21,6 +21,7 @@ import { useTransit } from '../context/TransitStreamContext';
 import { useWorkspaceStore } from '../store/useWorkspaceStore';
 import { authFetch } from '../lib/firebase';
 import { mergeFleetLiveFields, isPendingLiveSync } from '../shared/fleetLiveMerge';
+import { isDegradedResponse } from '../lib/degradedResponse';
 import type { TransitRoute } from '../shared/types';
 
 export type FleetBusStatus =
@@ -109,6 +110,7 @@ export const FleetPage: React.FC = () => {
   const [selectedBusId, setSelectedRowBusId] = useState<string | null>(null);
   const [history, setHistory] = useState<BusHistoryRow[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   // Snapshot-derived live fields (task 5.3, ui-ux-hardening)
   const snapshotBuses = useMemo(() => snapshot?.buses ?? [], [snapshot]);
@@ -116,6 +118,13 @@ export const FleetPage: React.FC = () => {
     () => new Set(snapshotBuses.map((b) => b.busId)),
     [snapshotBuses],
   );
+
+  // Ref so fetchBusesAndDepots can apply live enrichment immediately
+  // without adding snapshotBuses to its useCallback deps.
+  const snapshotBusesRef = useRef(snapshotBuses);
+  useEffect(() => { snapshotBusesRef.current = snapshotBuses; }, [snapshotBuses]);
+
+  const [orchestratorOffline, setOrchestratorOffline] = useState(false);
 
   const [filterStatus, setFilterStatus] = useState<'ALL' | FleetBusStatus>('ALL');
   const [filterRoute, setFilterRoute] = useState<string>('ALL');
@@ -151,7 +160,15 @@ export const FleetPage: React.FC = () => {
       ]);
       if (busesRes.ok) {
         const data = (await busesRes.json()) as FleetBusRow[];
-        const merged = mergeFleetLiveFields(data, snapshotBuses);
+        if (isDegradedResponse(data)) {
+          setOrchestratorOffline(true);
+          return;
+        }
+        setOrchestratorOffline(false);
+        // Merge live fields immediately using the current snapshot so the
+        // roster never renders with undefined live fields between the API
+        // response and the next snapshot-driven enrichment tick.
+        const merged = mergeFleetLiveFields(data, snapshotBusesRef.current);
         setBuses(merged);
         setSelectedRowBusId((prev) => prev ?? (merged[0]?.busId ?? null));
       }
@@ -171,17 +188,27 @@ export const FleetPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [snapshotBuses, pushNotice]);
+  }, [pushNotice]);
 
   const fetchBusHistory = useCallback(async (busId: string) => {
     setLoadingHistory(true);
+    setHistoryError(null);
     try {
       const res = await authFetch(`/api/v1/fleet/history/${encodeURIComponent(busId)}`);
-      if (res.ok) {
-        setHistory((await res.json()) as BusHistoryRow[]);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        if (isDegradedResponse(body)) {
+          setHistoryError('Orchestrator offline — history unavailable.');
+        } else {
+          setHistoryError('Could not load history.');
+        }
+        setHistory([]);
+        return;
       }
+      setHistory((await res.json()) as BusHistoryRow[]);
     } catch {
       setHistory([]);
+      setHistoryError('Could not load history.');
     } finally {
       setLoadingHistory(false);
     }
@@ -264,6 +291,10 @@ export const FleetPage: React.FC = () => {
         }),
       });
       const data = await res.json();
+      if (isDegradedResponse(data)) {
+        setFeedback({ type: 'err', text: 'Orchestrator offline — assignment requires the full backend stack.' });
+        return;
+      }
       if (!res.ok) {
         throw new Error(data.error || 'Failed to update bus assignment.');
       }
@@ -311,6 +342,11 @@ export const FleetPage: React.FC = () => {
         }),
       });
       const data = await res.json();
+      if (isDegradedResponse(data)) {
+        setAddModalOpen(false);
+        pushNotice('error', 'Orchestrator offline — commissioning requires the full backend stack.', 'system');
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'Failed to commission vehicle.');
       setAddModalOpen(false);
       setNewFleetCode('');
@@ -479,6 +515,24 @@ export const FleetPage: React.FC = () => {
             </div>
 
             <div className="max-h-[620px] overflow-y-auto">
+              {orchestratorOffline && (
+                <div className="border-b border-amber-200 bg-amber-50 px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                    <span className="text-xs text-amber-800 font-medium">
+                      Orchestrator offline — fleet data requires the Spring Boot backend.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void fetchBusesAndDepots()}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50 cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry
+                  </button>
+                </div>
+              )}
               <table className="w-full text-left text-xs">
                 <thead className="sticky top-0 z-10 border-b border-slate-200 bg-white text-[11px] text-slate-500">
                   <tr>
@@ -547,7 +601,7 @@ export const FleetPage: React.FC = () => {
                           <div className="text-[11px] text-slate-500">{bus.depotName}</div>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          {bus.status === 'IN_SERVICE' && bus.liveSpeedKmh !== null ? (
+                          {bus.status === 'IN_SERVICE' && bus.liveSpeedKmh != null ? (
                             <div>
                               <div className="font-mono tabular-nums font-semibold text-slate-900">
                                 {bus.liveSpeedKmh.toFixed(0)} km/h
@@ -559,7 +613,7 @@ export const FleetPage: React.FC = () => {
                           ) : (
                             <div>
                               <div className="font-mono tabular-nums font-medium text-slate-700">
-                                {Math.round(bus.mileageKm).toLocaleString()} km
+                                {Math.round(bus.mileageKm ?? 0).toLocaleString()} km
                               </div>
                               <div className="text-[11px] tabular-nums text-slate-400">
                                 {bus.totalTrips} trips
@@ -642,14 +696,14 @@ export const FleetPage: React.FC = () => {
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                       <div className="text-[11px] text-slate-500">Odometer &amp; Trips</div>
                       <div className="mt-0.5 font-mono font-semibold text-slate-900 tabular-nums">
-                        {Math.round(selectedBus.mileageKm).toLocaleString()} km ·{' '}
+                        {Math.round(selectedBus.mileageKm ?? 0).toLocaleString()} km ·{' '}
                         {selectedBus.totalTrips} runs
                       </div>
                     </div>
                     <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                       <div className="text-[11px] text-slate-500">Live Telemetry</div>
                       <div className="mt-0.5 font-semibold text-slate-900 tabular-nums">
-                        {selectedBus.status === 'IN_SERVICE' && selectedBus.liveSpeedKmh !== null
+                        {selectedBus.status === 'IN_SERVICE' && selectedBus.liveSpeedKmh != null
                           ? `${selectedBus.liveSpeedKmh.toFixed(0)} km/h · ${
                               selectedBus.liveLoad ?? 0
                             }/${selectedBus.capacity} pax`
@@ -759,6 +813,11 @@ export const FleetPage: React.FC = () => {
                   </div>
 
                   <div className="max-h-64 space-y-2.5 overflow-y-auto pr-1">
+                    {historyError && (
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        {historyError}
+                      </div>
+                    )}
                     {history.map((item) => {
                       const assignedRoute = item.routeId ? routeById.get(item.routeId) : undefined;
                       return (

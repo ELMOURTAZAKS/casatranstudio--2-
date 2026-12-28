@@ -23,6 +23,16 @@ MIN_ETA_SAMPLES = 200
 MIN_BUNCH_SAMPLES = 200
 MIN_PLANNING_SAMPLES = 20
 
+# Demand factor lookup — mirrors simulator DEMAND_RATES and mlPredictor DEMAND_MULTIPLIER.
+# Used to convert the `demandRegime` field (now published by the simulator to MongoDB)
+# into the numeric feature the XGBoost ETA model was trained on.
+_DEMAND_FACTOR_MAP: dict[str, float] = {
+    'OFF_PEAK': 0.65,
+    'MIDDAY': 1.0,
+    'MORNING_PEAK': 1.5,
+    'EVENING_SURGE': 1.75,
+}
+
 # Planning data-source kinds (Requirement 8.1 / 8.4 honest labeling).
 PLANNING_SOURCE_MONGODB = "MONGODB"
 PLANNING_SOURCE_SIM_TRAJECTORIES = "SIM_TRAJECTORIES"
@@ -139,6 +149,14 @@ def load_training_matrices_from_mongo(
             pax_load = max(0.0, float(doc.get("passengerLoad") or 25.0))
             fwd_hw = max(30.0, float(doc.get("forwardHeadwaySec") or 480.0))
             link_speed = max(1.8, dist_m / max(5.0, kin_sec))
+            demand_factor = _DEMAND_FACTOR_MAP.get(
+                str(doc.get("demandRegime") or "MIDDAY"), 1.0
+            )
+
+            # Skip anomalous samples: if actual travel time is > 10× kinematic,
+            # the bus was stopped or the data is corrupt — exclude from training.
+            if actual_sec > kin_sec * 10:
+                continue
 
             eta_rows.append([
                 kin_sec,
@@ -146,7 +164,7 @@ def load_training_matrices_from_mongo(
                 link_speed,
                 link_speed,
                 congestion,
-                1.0,
+                demand_factor,
                 0.08,
                 waiting_pax,
                 min(1.0, pax_load / 85.0),
@@ -164,7 +182,11 @@ def load_training_matrices_from_mongo(
             load = max(0.0, float(doc.get("passengerLoad") or 20.0))
             status = str(doc.get("bunchingStatus") or "NOMINAL").upper()
 
-            hw_ratio = min(2.0, fwd_hw / 480.0)
+            # Use the route's actual scheduled headway for the ratio, not a hardcoded 480s.
+            # This fixes the systematic bias where L19 (390s) and L900 (600s) were
+            # all normalized against 480s, learning wrong threshold boundaries.
+            scheduled_hw = max(60.0, float(doc.get("scheduledHeadwaySec") or 480.0))
+            hw_ratio = min(2.0, fwd_hw / scheduled_hw)
             closing_est = max(-8.0, (24.0 - speed_kmh) * 0.4)
             queue_imb = max(0.0, (load - 25.0) * 0.3)
 

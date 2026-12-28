@@ -27,7 +27,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Casa-Port ↔ Morocco Mall ↔ Abouab Oulfa",
     "color": "#0EA5E9",
     "scheduledHeadwaySec": 450,
-    "baseSpeedKmh": 24,
+    "baseSpeedKmh": 26,
     "stops": [
       {
         "id": "L05_S01",
@@ -648,7 +648,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Place Maréchal ↔ Roudani ↔ Sidi Maârouf",
     "color": "#2563EB",
     "scheduledHeadwaySec": 420,
-    "baseSpeedKmh": 21,
+    "baseSpeedKmh": 24,
     "stops": [
       {
         "id": "L07_S01",
@@ -1609,7 +1609,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Salmia 2 ↔ Ouled Ziane ↔ Dawliz (Bourgogne)",
     "color": "#1A73E8",
     "scheduledHeadwaySec": 420,
-    "baseSpeedKmh": 21,
+    "baseSpeedKmh": 28,
     "stops": [
       {
         "id": "L11_S01",
@@ -2720,7 +2720,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Place Nations Unies ↔ Maârif ↔ Riad Oulfa",
     "color": "#0D9488",
     "scheduledHeadwaySec": 390,
-    "baseSpeedKmh": 20,
+    "baseSpeedKmh": 28,
     "stops": [
       {
         "id": "L19_S01",
@@ -3088,7 +3088,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Gare Ouled Ziane ↔ Bachkou ↔ Riad Oulfa",
     "color": "#EA580C",
     "scheduledHeadwaySec": 460,
-    "baseSpeedKmh": 20,
+    "baseSpeedKmh": 26,
     "stops": [
       {
         "id": "L20_S01",
@@ -4252,7 +4252,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Concorde ↔ Emile Zola ↔ Anassi",
     "color": "#D97706",
     "scheduledHeadwaySec": 450,
-    "baseSpeedKmh": 23,
+    "baseSpeedKmh": 26,
     "stops": [
       {
         "id": "L33_S01",
@@ -4596,7 +4596,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Hay El Falah ↔ Twin Center ↔ El Hank",
     "color": "#DB2777",
     "scheduledHeadwaySec": 440,
-    "baseSpeedKmh": 20,
+    "baseSpeedKmh": 26,
     "stops": [
       {
         "id": "L38_S01",
@@ -5586,7 +5586,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Moulay Youssef ↔ Dakar ↔ Ouled Mellouk",
     "color": "#7C3AED",
     "scheduledHeadwaySec": 480,
-    "baseSpeedKmh": 19,
+    "baseSpeedKmh": 22,
     "stops": [
       {
         "id": "L55_S01",
@@ -6564,7 +6564,7 @@ export const CASABLANCA_RAW_ROUTES: RawRouteSeed[] = [
     "longName": "Hôpital Moulay Youssef ↔ Ain Chock ↔ Sbata",
     "color": "#4F46E5",
     "scheduledHeadwaySec": 450,
-    "baseSpeedKmh": 21,
+    "baseSpeedKmh": 24,
     "stops": [
       {
         "id": "L60_S01",

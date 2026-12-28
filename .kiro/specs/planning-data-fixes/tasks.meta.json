@@ -1,0 +1,124 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Fix `fetchDetail` response mapping in `PlanningPage.tsx`": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467257
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409491244
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409898526
+      }
+    ],
+    "2. Add \"Not available\" placeholders for sections the endpoint doesn't return": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467586
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409961610
+      },
+      {
+        "executionId": "f25cad05-c3d4-4ebe-9dc6-b33a2062de06",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798410941104
+      }
+    ],
+    "3. Fix `handlePublishPlan` — remove body, add APPROVED phase gate": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467642
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409969704
+      },
+      {
+        "executionId": "f25cad05-c3d4-4ebe-9dc6-b33a2062de06",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798410957693
+      }
+    ],
+    "4. Fix `fetchBusHistory` spinner in `FleetPage.tsx`": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467693
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409496694
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409917552
+      }
+    ],
+    "5. Add degraded-mode detection to Fleet page data fetches": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467749
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409504526
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409939266
+      }
+    ],
+    "6. Redesign the plan suggestion card in `PlanningPage.tsx`": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467812
+      },
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409989331
+      },
+      {
+        "executionId": "f25cad05-c3d4-4ebe-9dc6-b33a2062de06",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798410969610
+      }
+    ],
+    "7. Update `BUGS_AND_IMPROVEMENTS_CONTEXT.md` changelog": [
+      {
+        "executionId": "d096902b-55a7-4c14-984e-47a90e140bb1",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798409467894
+      },
+      {
+        "executionId": "f25cad05-c3d4-4ebe-9dc6-b33a2062de06",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798410988288
+      },
+      {
+        "executionId": "f25cad05-c3d4-4ebe-9dc6-b33a2062de06",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798411014155
+      }
+    ]
+  }
+}

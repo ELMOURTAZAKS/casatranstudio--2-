@@ -229,12 +229,15 @@ export class TransitMLPredictor {
       const linkWindowMps =
         route.linkSpeedsMps?.[linkIdx] ?? baseSpeedMps / Math.max(1.0, bus.congestionIndex);
 
-      const effectiveSpeedMps =
-        isNextStop > 0.5 && bus.state === 'RUNNING'
-          ? 0.52 * liveSpeedMps +
-            0.34 * linkWindowMps +
-            0.14 * (baseSpeedMps / Math.max(1.0, bus.congestionIndex))
-          : 0.65 * linkWindowMps + 0.35 * (baseSpeedMps / Math.max(1.0, bus.congestionIndex));
+      const flooredLiveSpeed = isNextStop > 0.5
+          ? Math.max(liveSpeedMps, linkWindowMps * 0.5)
+          : liveSpeedMps;
+        const effectiveSpeedMps =
+          isNextStop > 0.5 && bus.state === 'RUNNING'
+            ? 0.52 * flooredLiveSpeed +
+              0.34 * linkWindowMps +
+              0.14 * (baseSpeedMps / Math.max(1.0, bus.congestionIndex))
+            : 0.65 * linkWindowMps + 0.35 * (baseSpeedMps / Math.max(1.0, bus.congestionIndex));
 
       const kinematicSec = segDist / Math.max(2.0, effectiveSpeedMps);
       const schedLinkSec = segDist / baseSpeedMps + (isNextStop > 0.5 ? 0 : 12);

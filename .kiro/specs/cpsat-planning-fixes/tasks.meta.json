@@ -1,0 +1,343 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Create `src/lib/degradedResponse.ts` utility": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400143654
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400163124
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400193012
+      }
+    ],
+    "2. Update `onApplyInSumo` prop type in `CpSatOptimizerModal.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400143775
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400212735
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400259719
+      }
+    ],
+    "3. Fix `runPreviewSolve` degraded detection in `CpSatOptimizerModal.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400143828
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400273342
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400652656
+      }
+    ],
+    "4. Add \"Degraded Mode\" card to CP-SAT modal body": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400143889
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400689713
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400760522
+      }
+    ],
+    "5. Rewrite `handleApply` in `CpSatOptimizerModal.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400143955
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400695801
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400765488
+      }
+    ],
+    "6. Render `applyError` banner in CP-SAT modal footer area": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400144009
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798401120642
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403374442
+      }
+    ],
+    "7. Implement solve debounce and batching in `CpSatOptimizerModal.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400144676
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400279068
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400658366
+      }
+    ],
+    "8. Update the parent component that renders `CpSatOptimizerModal` to match new prop type": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400144795
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400788272
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400799073
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403380632
+      },
+      {
+        "executionId": "f642608d-2b31-46f6-a170-e5938c0fefcf",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798406191508
+      },
+      {
+        "executionId": "f642608d-2b31-46f6-a170-e5938c0fefcf",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798406280223
+      }
+    ],
+    "9. Create `src/lib/degradedResponse.ts` tests": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400144897
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400199961
+      }
+    ],
+    "10. Add `planError` state and inline error banner to `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400144956
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400284408
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400664043
+      }
+    ],
+    "11. Detect degraded mode in Planning page data fetches": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145019
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400702005
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400776197
+      }
+    ],
+    "12. Detect degraded mode in Planning action handlers": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145097
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798401132797
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403387000
+      }
+    ],
+    "13. Handle 409 Conflict in `handlePublishPlan`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145158
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798401137156
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403500575
+      }
+    ],
+    "14. Clear `planError` on successful actions in `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145211
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403513826
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403868959
+      }
+    ],
+    "15. Reset `blockAssignments` on route change in `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145267
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400288415
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400672969
+      }
+    ],
+    "16. Gate phase action buttons in `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145319
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400706695
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400782127
+      }
+    ],
+    "17. Remove emojis and replace with Lucide icons in `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145378
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400295217
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400677755
+      }
+    ],
+    "18. Build `PhaseStepTracker` component and wire into `PlanningPage.tsx`": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145425
+      },
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798401149027
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403420232
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403492557
+      }
+    ],
+    "19. Update `BUGS_AND_IMPROVEMENTS_CONTEXT.md` changelog": [
+      {
+        "executionId": "e6b3a0b6-31f3-4159-96ad-cca2b8028aac",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798400145476
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403524910
+      },
+      {
+        "executionId": "03175f6d-1e52-435b-91c4-9b8bdedfacb6",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798403876419
+      }
+    ]
+  }
+}

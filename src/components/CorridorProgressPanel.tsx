@@ -118,12 +118,12 @@ export const CorridorProgressPanel: React.FC<CorridorProgressPanelProps> = ({ co
                 {/* CV bar */}
                 <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
-                    className={`h-full rounded-full ${cvBarColor(kpi.headwayCvPct)}`}
-                    style={{ width: `${cvBarWidth(kpi.headwayCvPct)}%` }}
+                    className={`h-full rounded-full ${cvBarColor(kpi.headwayCvPct ?? 0)}`}
+                    style={{ width: `${cvBarWidth(kpi.headwayCvPct ?? 0)}%` }}
                   />
                 </div>
-                <div className={`mt-0.5 tabular-nums text-[10px] ${kpi.headwayCvPct > 20 ? 'text-amber-700 font-semibold' : 'text-slate-500'}`}>
-                  CV {kpi.headwayCvPct.toFixed(1)}%
+                <div className={`mt-0.5 tabular-nums text-[10px] ${(kpi.headwayCvPct ?? 0) > 20 ? 'text-amber-700 font-semibold' : 'text-slate-500'}`}>
+                  CV {(kpi.headwayCvPct ?? 0).toFixed(1)}%
                 </div>
               </div>
 

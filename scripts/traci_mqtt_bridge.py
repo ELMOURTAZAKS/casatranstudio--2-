@@ -478,6 +478,7 @@ _bridge_state: dict[str, Any] = {
     "active_holds": {},
     "pending_holds": {},
     "active_corridor_incidents": {},
+    "max_bus_speed_mps": None,  # None = no cap; set by sim:setMaxBusSpeed
 }
 
 
@@ -540,6 +541,21 @@ def dispatch_command(cmd: dict[str, Any]) -> None:
 
     elif ctype == "traci:speed":
         s["speed_multiplier"] = float(cmd.get("speedMultiplier", s["speed_multiplier"]))
+
+    elif ctype == "sim:setMaxBusSpeed":
+        # Set a hard speed cap on every active SUMO vehicle.
+        # maxBusSpeedKmh: 20 | 40 | 60 | 90 — sent from the UI via Spring → MQTT.
+        max_kmh = float(cmd.get("maxBusSpeedKmh", 60))
+        max_mps = max_kmh / 3.6
+        s["max_bus_speed_mps"] = max_mps
+        applied = 0
+        for vid in traci.vehicle.getIDList():
+            try:
+                traci.vehicle.setMaxSpeed(vid, max_mps)
+                applied += 1
+            except Exception:
+                pass
+        print(f"[CMD] sim:setMaxBusSpeed → {max_kmh} km/h ({max_mps:.2f} m/s) applied to {applied} vehicles", flush=True)
 
     elif ctype in ("traci:addVehicle", "traci:reassignVehicle"):
         fleet_code = cmd.get("fleetCode") or cmd.get("busId")
@@ -943,6 +959,14 @@ async def run_ws_mode(
                         ensure_all_vehicles_active(
                             s["manifest"], s["step"], s["known_routes_cache"]
                         )
+                        # Re-apply max speed cap to any newly spawned vehicles
+                        if s.get("max_bus_speed_mps") is not None:
+                            for _vid in traci.vehicle.getIDList():
+                                try:
+                                    if traci.vehicle.getMaxSpeed(_vid) > s["max_bus_speed_mps"]:
+                                        traci.vehicle.setMaxSpeed(_vid, s["max_bus_speed_mps"])
+                                except Exception:
+                                    pass
                         maintain_active_holds_and_pending(
                             s["active_holds"], s["pending_holds"], s["step"]
                         )

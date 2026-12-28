@@ -365,10 +365,12 @@ export function computeScenarioEdgeSpeedMps(
   simTimeSec: number
 ): { maxSpeedMps: number; congestionIndex: number } {
   const p = edge.routeProgressMid;
+  // Congestion formula: peak at route midpoint under MORNING_PEAK = 1 + 0.18*1.5 = 1.27×
+  // This gives 26 km/h base → 20.5 km/h under peak, which is realistic for Casablanca.
   let congestion =
     1 +
-    0.3 * demandScale * trafficIntensity * Math.exp(-Math.pow((p - 0.52) / 0.25, 2)) +
-    0.09 * trafficIntensity * Math.sin(simTimeSec * 0.014 + p * 6);
+    0.18 * demandScale * trafficIntensity * Math.exp(-Math.pow((p - 0.52) / 0.25, 2)) +
+    0.05 * trafficIntensity * Math.sin(simTimeSec * 0.014 + p * 6);
 
   if (scenario === 'DOWNTOWN_GRIDLOCK' && edge.isDowntown) {
     congestion *= 1.5;
@@ -380,7 +382,7 @@ export function computeScenarioEdgeSpeedMps(
     congestion *= 1.18;
   }
 
-  const clampedCongestion = Number(Math.max(0.85, Math.min(3.3, congestion)).toFixed(2));
+  const clampedCongestion = Number(Math.max(0.85, Math.min(2.0, congestion)).toFixed(2));
   const maxSpeedMps = Number(
     Math.max(1.6, edge.baseSpeedMps / clampedCongestion).toFixed(2)
   );

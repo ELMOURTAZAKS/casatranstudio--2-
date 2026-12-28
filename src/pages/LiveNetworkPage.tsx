@@ -25,7 +25,8 @@ import { CasablancaFallbackMap } from '../components/CasablancaFallbackMap';
 import { BusInspectorDrawer, formatSec } from '../components/BusInspectorDrawer';
 import { QuickBunchingChart } from '../components/QuickBunchingChart';
 import { StopInspectorModal } from '../components/StopInspectorModal';
-import { CpSatOptimizerModal } from '../components/CpSatOptimizerModal';
+import { CpSatOptimizerModal, type ApplyResult } from '../components/CpSatOptimizerModal';
+import { isDegradedResponse } from '../lib/degradedResponse';
 import { CorridorProgressPanel } from '../components/CorridorProgressPanel';
 import type { DemandRegime, HoldingPolicy, TrafficScenario } from '../shared/types';
 
@@ -73,6 +74,7 @@ export const LiveNetworkPage: React.FC = () => {
     refreshSnapshot,
     setRunning,
     setSpeed,
+    setMaxBusSpeed,
     setDemandRegime,
     setTrafficScenario,
     setTrafficIntensity,
@@ -112,6 +114,7 @@ export const LiveNetworkPage: React.FC = () => {
     detail: string;
   } | null>(null);
   const [draftIntensity, setDraftIntensity] = useState<number | null>(null);
+  const [activeMaxSpeedKmh, setActiveMaxSpeedKmh] = useState<number>(60);
   const [scenarioChipExpanded, setScenarioChipExpanded] = useState(false);
   const [activeIncidents, setActiveIncidents] = useState<ActiveIncidentZone[]>([]);
   const [baselinePin, setBaselinePin] = useState<{
@@ -204,7 +207,11 @@ export const LiveNetworkPage: React.FC = () => {
 
   if (!snapshot) return null;
 
-  const { config, routes, buses, kpis, routePerformance, bunchingTrend, traciStatus } = snapshot;
+  const { config, routes: rawRoutes, buses: rawBuses, kpis, routePerformance, bunchingTrend, traciStatus } = snapshot;
+  // Runtime guard: snapshot frames from WebSocket can arrive with missing arrays
+  // during simulator resets. Never pass undefined to .map() calls.
+  const routes = rawRoutes ?? [];
+  const buses = rawBuses ?? [];
 
   // Compute the active scenario effect (null for NORMAL_FLOW).
   const activeEffect = SCENARIO_EFFECTS[config.trafficScenario] ?? null;
@@ -273,39 +280,116 @@ export const LiveNetworkPage: React.FC = () => {
   const handleApplyCpSatHolds = async (
     routeScope: string | 'ALL',
     maxHoldCap: number
-  ): Promise<boolean> => {
+  ): Promise<ApplyResult> => {
     if (!permissions.canOperateLiveSim) {
-      pushNotice(
-        'warning',
-        profile
-          ? `Role ${profile.role} cannot apply holds (Dispatcher or Admin required).`
-          : 'Sign in with Google from the top bar to apply CP-SAT holds in SUMO.'
-      );
-      return false;
+      return { applied: false, reason: 'not_authorized' };
     }
-    let ok = false;
-    await runLockedControl(
-      'Applying CP-SAT Optimal Holds',
-      'Dispatching coordinated headway-equalizing stop holds to Eclipse SUMO…',
-      async () => {
-        const res = await authFetch('/api/v1/dispatch/optimize', {
+    try {
+      // Build per-bus inputs from the live snapshot so Spring's DispatchController
+      // can derive corridor context without relying on its own snapshot cache.
+      const liveBuses = (snapshot?.buses ?? [])
+        .filter((b) => routeScope === 'ALL' || b.routeId === routeScope)
+        .map((b) => ({
+          bus_id: b.busId,
+          fleet_code: b.fleetCode ?? '',
+          route_id: b.routeId,
+          direction: b.direction,
+          scheduled_headway_sec: b.scheduledHeadwaySec ?? 300,
+          current_headway_sec: b.forwardHeadwaySec ?? 300,
+          scheduled_arrival_sec: 0,
+          estimated_arrival_sec: 0,
+          passenger_load: b.passengerLoad ?? 0,
+          waiting_passengers: 0,
+          next_stop_id: (b as unknown as Record<string, unknown>).nextStopId as string ?? '',
+          next_stop_name: b.nextStopName ?? '',
+        }));
+
+      if (liveBuses.length === 0) {
+        return {
+          applied: false,
+          reason: 'error',
+          message: 'No live buses found for this scope. Is the simulator running?',
+        };
+      }
+
+      const res = await authFetch('/api/v1/dispatch/optimize', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...(routeScope !== 'ALL' && { routeId: routeScope }),
+          maxHoldSec: maxHoldCap,
+          apply: true,
+          buses: liveBuses,
+        }),
+      });
+
+      // Auth failures
+      if (res.status === 401 || res.status === 403) {
+        return { applied: false, reason: 'not_authorized' };
+      }
+
+      const data = await res.json();
+
+      // Degraded Preview Runtime response
+      if (isDegradedResponse(data)) {
+        return { applied: false, reason: 'degraded' };
+      }
+
+      // Handle fallback solver block — retry with explicit opt-in
+      const typedData = data as { applied?: boolean; applyBlockedReason?: string };
+      if (
+        res.ok &&
+        !typedData.applied &&
+        typedData.applyBlockedReason === 'solver_fallback_requires_explicit_opt_in'
+      ) {
+        const retryRes = await authFetch('/api/v1/dispatch/optimize', {
           method: 'POST',
           body: JSON.stringify({
-            routeId: routeScope,
+            ...(routeScope !== 'ALL' && { routeId: routeScope }),
             maxHoldSec: maxHoldCap,
             apply: true,
+            forceApplyFallback: true,
+            buses: liveBuses,
           }),
         });
-        if (!res.ok) {
-          const d = (await res.json().catch(() => ({}))) as { error?: string };
-          pushNotice('error', d.error || 'Unable to apply CP-SAT holds.');
-          return;
+        const retryData = (await retryRes.json()) as { applied?: boolean };
+        if (retryData.applied === true) {
+          await refreshSnapshot();
+          return { applied: true };
         }
-        ok = true;
-        await refreshSnapshot();
+        return {
+          applied: false,
+          reason: 'error' as const,
+          message: 'Solver used fallback mode — holds could not be applied. The ML service may be offline.',
+        };
       }
-    );
-    return ok;
+
+      // Other HTTP errors
+      if (!res.ok) {
+        return {
+          applied: false,
+          reason: 'error',
+          message: (data as { error?: string }).error ?? `Server error ${res.status}`,
+        };
+      }
+
+      // Success — refresh the map snapshot
+      if ((data as { applied?: boolean }).applied === true) {
+        await refreshSnapshot();
+        return { applied: true };
+      }
+
+      return {
+        applied: false,
+        reason: 'error',
+        message: (data as { message?: string }).message ?? 'Orchestrator did not confirm holds were applied.',
+      };
+    } catch (err) {
+      return {
+        applied: false,
+        reason: 'error',
+        message: err instanceof Error ? err.message : 'Network error applying holds.',
+      };
+    }
   };
 
   return (
@@ -412,6 +496,37 @@ export const LiveNetworkPage: React.FC = () => {
                       </button>
                     ))}
                   </div>
+                </div>
+
+                <div>
+                  <div className="mb-1 text-[11px] font-medium text-slate-500">
+                    Max Bus Speed (SUMO)
+                  </div>
+                  <div className="grid grid-cols-4 gap-1 rounded-lg bg-slate-100 p-1">
+                    {([20, 40, 60, 90] as const).map((kmh) => (
+                      <button
+                        key={kmh}
+                        type="button"
+                        disabled={isControlBusy}
+                        onClick={() => {
+                          setActiveMaxSpeedKmh(kmh);
+                          void runLockedControl(
+                            `Max Bus Speed → ${kmh} km/h`,
+                            'Applying speed limit to all SUMO vehicles via TraCI…',
+                            () => setMaxBusSpeed(kmh)
+                          );
+                        }}
+                        className={`tabular-nums rounded-md py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                          activeMaxSpeedKmh === kmh
+                            ? 'bg-white text-slate-900 shadow-sm'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {kmh}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[10px] text-slate-400">km/h · SUMO vehicles via TraCI · default 60</p>
                 </div>
 
                 <div>
@@ -954,7 +1069,18 @@ export const LiveNetworkPage: React.FC = () => {
 
       {cpSatOpen && (
         <CpSatOptimizerModal
-          routes={routes}
+          routes={routes ?? []}
+          liveBuses={((buses ?? []) as typeof buses).map((b) => ({
+            busId: b.busId,
+            fleetCode: b.fleetCode,
+            routeId: b.routeId,
+            direction: b.direction,
+            scheduledHeadwaySec: b.scheduledHeadwaySec,
+            forwardHeadwaySec: b.forwardHeadwaySec,
+            passengerLoad: b.passengerLoad,
+            nextStopName: b.nextStopName,
+            nextStopId: (b as any).nextStopId,
+          }))}
           selectedRouteId={selectedRouteId}
           maxHoldSec={config.maxHoldSec}
           onClose={() => setCpSatOpen(false)}

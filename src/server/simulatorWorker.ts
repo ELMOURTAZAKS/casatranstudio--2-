@@ -81,6 +81,24 @@ async function startSimulatorWorker() {
       const passageKey = `${bus.busId}:${latest.stopId}:${latest.actualSimTimeSec}`;
       if (!publishedPassageKeys.has(passageKey)) {
         publishedPassageKeys.add(passageKey);
+        // Segment distance = difference in cumulative route positions between consecutive stops.
+        // latest.distMeters is the cumulative directed distance (direction-aware) from route origin.
+        const prevPassage = passages.length >= 2 ? passages[passages.length - 2] : null;
+        const latestCumDist = latest.distMeters ?? 0;
+        const prevCumDist = prevPassage?.distMeters ?? 0;
+        const segmentDist = prevPassage ? Math.abs(latestCumDist - prevCumDist) : latestCumDist;
+        const distMeters = Math.round(segmentDist);
+        // Actual travel time = time since the previous stop arrival
+        const actualTravelSec = prevPassage
+          ? Math.max(0, latest.actualSimTimeSec - prevPassage.actualSimTimeSec)
+          : 0;
+        // Kinematic base = minimum time physics allows = distance / free-flow speed
+        // Use the route's base speed from the snapshot for an accurate estimate
+        const route = snap.routes?.find((r: any) => r.routeId === bus.routeId);
+        const baseSpeedMps = route ? (route.baseSpeedKmh * 1000 / 3600) : 6.1;
+        const kinematicBaseSec = distMeters > 0
+          ? Math.round(distMeters / baseSpeedMps)
+          : 0;
         mqttClient.publish(
           'transit/telemetry/stop_passage',
           JSON.stringify({
@@ -90,11 +108,17 @@ async function startSimulatorWorker() {
             stopId: latest.stopId,
             stopName: latest.stopName,
             simTimeSec: latest.actualSimTimeSec,
+            distMeters,
+            actualTravelSec,
+            kinematicBaseSec: Math.round(kinematicBaseSec),
             waitingPax: latest.boardingPax,
             passengerLoad: bus.passengerLoad,
             forwardHeadwaySec: bus.forwardHeadwaySec,
+            scheduledHeadwaySec: bus.scheduledHeadwaySec,
             congestionIdx: bus.congestionIndex,
-            dwellSec: Math.max(0, latest.delaySec),
+            dwellSec: Math.round(4 + (latest.boardingPax ?? 0) * 1.85),
+            scenario: snap.config.trafficScenario,
+            demandRegime: snap.config.demandRegime,
           }),
           { qos: 0 }
         );

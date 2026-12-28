@@ -1,0 +1,134 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add `findLatestPerRoute()` to `DispatchPlanRepository`": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753669
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414774359
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414853516
+      }
+    ],
+    "2. Update `listRoutes()` in `PlanningController` to return enriched route+plan data": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753713
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414939201
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435797241
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435849873
+      }
+    ],
+    "3. Update `fetchOverview` in `PlanningPage.tsx` to read the enriched response": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753749
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414947849
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435802748
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435842588
+      }
+    ],
+    "4. Fix publish gate and phase stepper to use `BLOCKED` instead of `APPROVED`": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753784
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414781536
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414883163
+      }
+    ],
+    "5. Decouple fleet API fetch from snapshot updates in `FleetPage.tsx`": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753819
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414787815
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414901533
+      }
+    ],
+    "6. Add CP-SAT fallback opt-in retry in `LiveNetworkPage.tsx`": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753853
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414795152
+      },
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414914673
+      }
+    ],
+    "7. Build the Spring Boot backend and verify compilation": [
+      {
+        "executionId": "838b0e3d-f1b2-41ce-b296-46e71fc82e5a",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798414753884
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435863821
+      },
+      {
+        "executionId": "c6fb3738-efa2-473b-bea4-79747bbdbef9",
+        "chatSessionId": "sess_7fb3df4a-bbee-4f0a-b02d-499d84747e42",
+        "timestamp": 1798435971748
+      }
+    ]
+  }
+}

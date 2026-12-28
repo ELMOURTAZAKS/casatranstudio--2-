@@ -15,17 +15,18 @@ interface HeaderRoute {
 }
 
 const TOP_HEADER_ROUTES: HeaderRoute[] = [
-  { to: '/dashboard', label: 'Dashboard' },
   { to: '/live', label: 'Live Network' },
   { to: '/planning', label: 'Planning' },
   { to: '/fleet', label: 'Fleet' },
   { to: '/incidents', label: 'Incidents' },
   { to: '/analytics', label: 'Analytics' },
+  { to: '/reports', label: 'Reports' },
 ];
 
 const MOBILE_HEADER_ROUTES: HeaderRoute[] = [
   ...TOP_HEADER_ROUTES,
   { to: '/time-space', label: 'Time-Space' },
+  { to: '/notifications', label: 'Notifications' },
   { to: '/ml', label: 'ML Engine' },
   { to: '/studio', label: 'GTFS & SUMO' },
   { to: '/admin', label: 'Admin', adminOnly: true },
@@ -103,28 +104,31 @@ export const AppShell: React.FC = () => {
 
   if (!snapshot) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-slate-50 p-6">
-        <div className="max-w-sm rounded-xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-          <h1 className="text-base font-bold text-slate-900">Casabus Transit Studio</h1>
-          <p className="mt-2 text-xs text-slate-500">
-            {error
-              ? `Connection error: ${error}`
-              : 'Connecting to Casablanca transit simulator...'}
-          </p>
+      <div className="flex h-screen w-screen flex-col bg-slate-50">
+        {/* Minimal top bar so the user knows they're in the app */}
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-5">
+          <span className="text-sm font-bold text-slate-900">Casabus Transit Studio</span>
           {!profile && (
             <button
               type="button"
               onClick={() => navigate("/login")}
-              
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 cursor-pointer"
             >
               <LogIn className="h-3.5 w-3.5" />
-              Sign in with Google
+              Sign In
             </button>
           )}
-          {authError && (
-            <p className="mt-2 text-xs text-red-600">{authError}</p>
-          )}
+        </header>
+        <div className="flex flex-1 items-center justify-center p-6">
+          <div className="max-w-sm text-center space-y-3">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+            <p className="text-sm font-medium text-slate-700">
+              {error ? 'Connection error' : 'Connecting to simulator...'}
+            </p>
+            {error && (
+              <p className="text-xs text-red-600">{error}</p>
+            )}
+          </div>
         </div>
       </div>
     );

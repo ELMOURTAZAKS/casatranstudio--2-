@@ -285,13 +285,9 @@ export function useTransitStream() {
             snapshot.bunchingTrend[snapshot.bunchingTrend.length - 1].spacingBunchedCount > 0)
       ? 'WARNING'
       : 'NONE';
-    if (severity === 'SEVERE' && bunchingSeverityRef.current !== 'SEVERE') {
-      pushNotice(
-        'error',
-        'Corridor bunching escalated to SEVERE — CP-SAT intervention recommended',
-        'operational',
-      );
-    }
+    // Bunching severity tracked internally (used by AppShell badge and Analytics view)
+    // but NOT surfaced as toast notifications — the Live map already shows bunching
+    // visually on every bus. Toasts were too noisy since bunching is nearly constant.
     bunchingSeverityRef.current = severity;
 
     const events = snapshot.holdingEvents ?? [];
@@ -311,9 +307,10 @@ export function useTransitStream() {
 
   useEffect(() => {
     if (wsConnected) return;
+    // Poll every 3s when WS is down (was 1s — reduces request spam and 499 cancellations)
     const pollTimer = window.setInterval(() => {
       void fetchSnapshot();
-    }, 1000);
+    }, 3000);
     return () => window.clearInterval(pollTimer);
   }, [wsConnected, fetchSnapshot]);
 
@@ -352,6 +349,7 @@ export function useTransitStream() {
     refreshSnapshot,
     setRunning: (running: boolean) => sendCommand({ type: 'sim:setRunning', running }),
     setSpeed: (speedMultiplier: number) => sendCommand({ type: 'sim:setSpeed', speedMultiplier }),
+    setMaxBusSpeed: (maxBusSpeedKmh: number) => sendCommand({ type: 'sim:setMaxBusSpeed', maxBusSpeedKmh } as any),
     setDemandRegime: (demandRegime: DemandRegime) =>
       sendCommand({ type: 'sim:setDemand', demandRegime }),
     setTrafficScenario: (scenario: TrafficScenario) =>

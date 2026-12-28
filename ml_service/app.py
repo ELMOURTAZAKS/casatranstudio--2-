@@ -389,6 +389,7 @@ def predict_batch(req: BatchPredictRequest):
         results.append({
             "bus_id": item.bus_id,
             "segment_eta_sec": [round(max(3.0, v), 2) for v in item_segs],
+            "terminal_eta_sec": round(sum(max(3.0, v) for v in item_segs), 2) if item_segs else None,
             "bunching_prob": classifier_prob,
             "bunching_risk": bunching_risk,
             "provenance": provenance,
