@@ -28,6 +28,7 @@ public class SimulationCommandService {
             log.info("Dispatched simulation command to MQTT: {}", commandPayload.get("type"));
         } catch (Exception e) {
             log.error("Failed to publish simulation command to MQTT: {}", e.getMessage());
+            throw new RuntimeException("MQTT dispatch failed: " + e.getMessage(), e);
         }
     }
 

@@ -3,9 +3,13 @@ package com.casabus.orchestrator.controller;
 import com.casabus.orchestrator.client.FastApiOptimizationClient;
 import com.casabus.orchestrator.domain.jpa.DispatchPlanEntity;
 import com.casabus.orchestrator.domain.jpa.RouteEntity;
+import com.casabus.orchestrator.domain.jpa.RouteStopEntity;
+import com.casabus.orchestrator.domain.jpa.StopEntity;
 import com.casabus.orchestrator.domain.jpa.VehicleBlockEntity;
 import com.casabus.orchestrator.repository.jpa.DispatchPlanRepository;
 import com.casabus.orchestrator.repository.jpa.RouteRepository;
+import com.casabus.orchestrator.repository.jpa.RouteStopRepository;
+import com.casabus.orchestrator.repository.jpa.StopRepository;
 import com.casabus.orchestrator.repository.jpa.VehicleBlockRepository;
 import com.casabus.orchestrator.security.AuthContextService;
 import com.casabus.orchestrator.security.OperatorActionAuditService;
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collections;
@@ -68,6 +73,8 @@ public class PlanningController {
     private final RouteRepository routeRepository;
     private final DispatchPlanRepository planRepository;
     private final VehicleBlockRepository blockRepository;
+    private final RouteStopRepository routeStopRepository;
+    private final StopRepository stopRepository;
     private final FastApiOptimizationClient optimizationClient;
     private final PlanningWorkflowService workflowService;
     private final SimulationCommandService commandService;
@@ -78,6 +85,8 @@ public class PlanningController {
             RouteRepository routeRepository,
             DispatchPlanRepository planRepository,
             VehicleBlockRepository blockRepository,
+            RouteStopRepository routeStopRepository,
+            StopRepository stopRepository,
             FastApiOptimizationClient optimizationClient,
             PlanningWorkflowService workflowService,
             SimulationCommandService commandService,
@@ -86,6 +95,8 @@ public class PlanningController {
         this.routeRepository = routeRepository;
         this.planRepository = planRepository;
         this.blockRepository = blockRepository;
+        this.routeStopRepository = routeStopRepository;
+        this.stopRepository = stopRepository;
         this.optimizationClient = optimizationClient;
         this.workflowService = workflowService;
         this.commandService = commandService;
@@ -112,7 +123,9 @@ public class PlanningController {
     }
 
     @GetMapping("/routes/{routeId}")
-    public ResponseEntity<Map<String, Object>> getRoutePlans(@PathVariable String routeId) {
+    public ResponseEntity<Map<String, Object>> getRoutePlans(
+            @PathVariable String routeId,
+            @RequestParam(defaultValue = "OUTBOUND") String direction) {
         return routeRepository.findById(routeId)
                 .map(route -> {
                     List<DispatchPlanEntity> plans = planRepository.findByRouteIdOrderByVersionDesc(routeId);
@@ -120,11 +133,32 @@ public class PlanningController {
                     List<VehicleBlockEntity> blocks = active != null
                             ? blockRepository.findByPlanId(active.getPlanId())
                             : List.of();
-                    return ResponseEntity.ok(Map.of(
-                            "route", route,
-                            "plans", plans,
-                            "blocks", blocks
-                    ));
+
+                    // Build ordered stop list for the requested direction
+                    String normalizedDir = "INBOUND".equalsIgnoreCase(direction) ? "INBOUND" : "OUTBOUND";
+                    List<RouteStopEntity> routeStops = routeStopRepository
+                            .findByRouteIdAndDirectionOrderByStopSequenceAsc(routeId, normalizedDir);
+                    Map<String, StopEntity> stopById = stopRepository.findAll()
+                            .stream().collect(Collectors.toMap(StopEntity::getStopId, s -> s, (a, b) -> a));
+                    List<Map<String, Object>> stopViews = routeStops.stream().map(rs -> {
+                        StopEntity stop = stopById.get(rs.getStopId());
+                        Map<String, Object> sv = new LinkedHashMap<>();
+                        sv.put("stopSequence", rs.getStopSequence());
+                        sv.put("stopId", rs.getStopId());
+                        sv.put("stopName", stop != null ? stop.getStopName() : rs.getStopId());
+                        sv.put("distanceAlongRouteMeters", rs.getDistanceAlongRouteMeters());
+                        sv.put("isControlPoint", stop != null && Boolean.TRUE.equals(stop.getIsControlPoint()));
+                        sv.put("arrivalRatePaxPerMin", stop != null ? stop.getArrivalRatePaxPerMin() : 0.0);
+                        return sv;
+                    }).toList();
+
+                    Map<String, Object> response = new LinkedHashMap<>();
+                    response.put("route", route);
+                    response.put("direction", normalizedDir);
+                    response.put("plans", plans);
+                    response.put("blocks", blocks);
+                    response.put("stops", stopViews);
+                    return ResponseEntity.ok(response);
                 })
                 .orElse(notFound("Route not found"));
     }

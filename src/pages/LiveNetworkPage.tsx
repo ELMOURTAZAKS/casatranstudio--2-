@@ -285,24 +285,40 @@ export const LiveNetworkPage: React.FC = () => {
       return { applied: false, reason: 'not_authorized' };
     }
     try {
-      // Build per-bus inputs from the live snapshot so Spring's DispatchController
-      // can derive corridor context without relying on its own snapshot cache.
+      // Build per-bus inputs from the live snapshot with real ETA values.
+      // SimulatedBus has nextStopIndex but no nextStopId. We use the first
+      // upcomingStop from predictions which carries the real stop ID from
+      // the ML service, falling back to nextStopName from the bus frame.
       const liveBuses = (snapshot?.buses ?? [])
         .filter((b) => routeScope === 'ALL' || b.routeId === routeScope)
-        .map((b) => ({
-          bus_id: b.busId,
-          fleet_code: b.fleetCode ?? '',
-          route_id: b.routeId,
-          direction: b.direction,
-          scheduled_headway_sec: b.scheduledHeadwaySec ?? 300,
-          current_headway_sec: b.forwardHeadwaySec ?? 300,
-          scheduled_arrival_sec: 0,
-          estimated_arrival_sec: 0,
-          passenger_load: b.passengerLoad ?? 0,
-          waiting_passengers: 0,
-          next_stop_id: (b as unknown as Record<string, unknown>).nextStopId as string ?? '',
-          next_stop_name: b.nextStopName ?? '',
-        }));
+        .map((b) => {
+          const preds = (b as unknown as {
+            predictions?: {
+              nextStopEtaSec?: number;
+              nextStopScheduledEtaSec?: number;
+              upcomingStops?: Array<{ stopId?: string; stopName?: string }>;
+            };
+          }).predictions ?? {};
+          const upcomingStop = preds.upcomingStops?.[0];
+          // Derive next_stop_id from predictions.upcomingStops[0].stopId if available
+          const nextStopId = upcomingStop?.stopId ?? '';
+          const nextStopName = b.nextStopName ?? upcomingStop?.stopName ?? '';
+          return {
+            bus_id:                   b.busId,
+            fleet_code:               b.fleetCode ?? '',
+            route_id:                 b.routeId,
+            direction:                b.direction,
+            scheduled_headway_sec:    b.scheduledHeadwaySec ?? 300,
+            current_headway_sec:      b.forwardHeadwaySec ?? 300,
+            // Use real ML-predicted ETA values, not zeros
+            estimated_arrival_sec:    preds.nextStopEtaSec ?? 0,
+            scheduled_arrival_sec:    preds.nextStopScheduledEtaSec ?? 0,
+            passenger_load:           b.passengerLoad ?? 0,
+            waiting_passengers:       0,
+            next_stop_id:             nextStopId,
+            next_stop_name:           nextStopName,
+          };
+        });
 
       if (liveBuses.length === 0) {
         return {
@@ -1070,17 +1086,29 @@ export const LiveNetworkPage: React.FC = () => {
       {cpSatOpen && (
         <CpSatOptimizerModal
           routes={routes ?? []}
-          liveBuses={((buses ?? []) as typeof buses).map((b) => ({
-            busId: b.busId,
-            fleetCode: b.fleetCode,
-            routeId: b.routeId,
-            direction: b.direction,
-            scheduledHeadwaySec: b.scheduledHeadwaySec,
-            forwardHeadwaySec: b.forwardHeadwaySec,
-            passengerLoad: b.passengerLoad,
-            nextStopName: b.nextStopName,
-            nextStopId: (b as any).nextStopId,
-          }))}
+          liveBuses={((buses ?? []) as typeof buses).map((b) => {
+            const preds = (b as unknown as {
+              predictions?: {
+                nextStopEtaSec?: number;
+                nextStopScheduledEtaSec?: number;
+                upcomingStops?: Array<{ stopId?: string; stopName?: string }>;
+              };
+            }).predictions ?? {};
+            const upcomingStop = preds.upcomingStops?.[0];
+            return {
+              busId:                 b.busId,
+              fleetCode:             b.fleetCode,
+              routeId:               b.routeId,
+              direction:             b.direction,
+              scheduledHeadwaySec:   b.scheduledHeadwaySec,
+              forwardHeadwaySec:     b.forwardHeadwaySec,
+              passengerLoad:         b.passengerLoad,
+              nextStopName:          b.nextStopName,
+              nextStopId:            upcomingStop?.stopId ?? '',
+              estimatedArrivalSec:   preds.nextStopEtaSec,
+              scheduledArrivalSec:   preds.nextStopScheduledEtaSec,
+            };
+          })}
           selectedRouteId={selectedRouteId}
           maxHoldSec={config.maxHoldSec}
           onClose={() => setCpSatOpen(false)}

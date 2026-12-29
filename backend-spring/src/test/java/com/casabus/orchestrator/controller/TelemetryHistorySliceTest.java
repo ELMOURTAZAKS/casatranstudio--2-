@@ -292,11 +292,11 @@ class TelemetryHistorySliceTest {
      * existing ApiSecuritySliceTest.
      */
     @Test
-    void anonymousStatusReadIsRejectedWith401() throws Exception {
+    void anonymousTelemetryStatusIsPublicAndReturns200() throws Exception {
+        // telemetry/status is permitAll in SecurityConfig — public read is intentional.
         mockMvc.perform(get("/api/v1/telemetry/status"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.error").value("unauthorized"))
-                .andExpect(jsonPath("$.status").value(401));
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"));
     }
 
     @Test

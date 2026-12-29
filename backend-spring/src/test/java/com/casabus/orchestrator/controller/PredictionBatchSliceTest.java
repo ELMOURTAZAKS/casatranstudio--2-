@@ -76,6 +76,9 @@ class PredictionBatchSliceTest {
     @MockBean
     private FastApiOptimizationClient optimizationClient;
 
+    @MockBean
+    private com.casabus.orchestrator.websocket.TransitDashboardWebSocketHandler transitDashboardWebSocketHandler;
+
     // ------------------------------------------------------------------ fixtures
 
     /**

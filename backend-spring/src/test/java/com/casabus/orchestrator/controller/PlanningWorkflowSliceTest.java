@@ -114,6 +114,12 @@ class PlanningWorkflowSliceTest {
     @MockBean
     private MlPredictionAuditRepository mlPredictionAuditRepository;
 
+    @MockBean
+    private com.casabus.orchestrator.repository.jpa.RouteStopRepository routeStopRepository;
+
+    @MockBean
+    private com.casabus.orchestrator.repository.jpa.StopRepository stopRepository;
+
     private RouteEntity route;
     private final Map<String, DispatchPlanEntity> plans = new ConcurrentHashMap<>();
     private final Map<String, VehicleBlockEntity> blocks = new ConcurrentHashMap<>();

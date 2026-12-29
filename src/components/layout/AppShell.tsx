@@ -7,6 +7,7 @@ import { resolveSourceBadge } from '../../shared/sourceModeBadge';
 import type { NotificationLevel } from '../../shared/notificationStack';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { FloatingMiddleSidebar } from './FloatingMiddleSidebar';
+import { ErrorBoundary } from '../ErrorBoundary';
 
 interface HeaderRoute {
   to: string;
@@ -334,7 +335,7 @@ export const AppShell: React.FC = () => {
       />
 
       <main className="flex-1 min-w-0 min-h-0 overflow-hidden">
-        <Outlet />
+        <ErrorBoundary><Outlet /></ErrorBoundary>
       </main>
 
       {/* Notification stack (task 4.6, Requirements 6.3, 6.4) */}

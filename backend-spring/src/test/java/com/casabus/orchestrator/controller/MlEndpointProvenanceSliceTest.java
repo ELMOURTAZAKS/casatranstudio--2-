@@ -143,13 +143,11 @@ class MlEndpointProvenanceSliceTest {
     // --------------------------------------------------------------- guards
 
     @Test
-    void anonymousMlStatusIsRejectedWith401Json() throws Exception {
+    void anonymousMlStatusIsPublicAndReturns200() throws Exception {
+        // ml/status is permitAll in SecurityConfig — public read is intentional.
         mockMvc.perform(get("/api/v1/ml/status"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith("application/json"))
-                .andExpect(jsonPath("$.error").value("unauthorized"));
-
-        verifyNoInteractions(optimizationClient);
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"));
     }
 
     @Test

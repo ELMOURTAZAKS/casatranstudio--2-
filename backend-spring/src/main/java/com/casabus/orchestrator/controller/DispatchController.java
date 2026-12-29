@@ -272,12 +272,18 @@ public class DispatchController {
                         BusInput bus = solve.busesById.get(busId);
                         targetStopId = bus != null && bus.nextStopId != null ? bus.nextStopId : "";
                     }
-                    dispatchHoldCommand(solve, decision, busId, holdSec, targetStopId);
-                    persistHoldingEvent(solve, decision, operator, busId, targetStopId, holdSec, simTimeSec);
-                    decision.put("applied", true);
-                    appliedCount++;
-                    if (!targetStopId.isBlank()) {
-                        anchorStopIds.add(targetStopId);
+                    try {
+                        dispatchHoldCommand(solve, decision, busId, holdSec, targetStopId);
+                        persistHoldingEvent(solve, decision, operator, busId, targetStopId, holdSec, simTimeSec);
+                        decision.put("applied", true);
+                        appliedCount++;
+                        if (!targetStopId.isBlank()) {
+                            anchorStopIds.add(targetStopId);
+                        }
+                    } catch (RuntimeException mqttFailure) {
+                        log.warn("Hold command dispatch failed for bus {}: {}", busId, mqttFailure.getMessage());
+                        decision.put("applied", false);
+                        decision.put("dispatchError", mqttFailure.getMessage());
                     }
                 }
             }

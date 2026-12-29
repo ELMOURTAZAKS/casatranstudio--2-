@@ -108,6 +108,12 @@ class MutatingEndpointRbacSliceTest {
     private RouteRepository routeRepository;
 
     @MockBean
+    private com.casabus.orchestrator.repository.jpa.RouteStopRepository routeStopRepository;
+
+    @MockBean
+    private com.casabus.orchestrator.repository.jpa.StopRepository stopRepository;
+
+    @MockBean
     private DispatchPlanRepository dispatchPlanRepository;
 
     @MockBean

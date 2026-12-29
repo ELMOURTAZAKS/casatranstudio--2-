@@ -50,9 +50,19 @@ interface CpSatOptimizerModalProps {
    * DispatchController can derive corridor context without relying on its own
    * potentially-stale snapshot cache. */
   liveBuses?: Array<{
-    busId: string; fleetCode?: string; routeId: string; direction: string;
-    scheduledHeadwaySec?: number; forwardHeadwaySec?: number;
-    passengerLoad?: number; nextStopName?: string; nextStopId?: string;
+    busId: string;
+    fleetCode?: string;
+    routeId: string;
+    direction: string;
+    scheduledHeadwaySec?: number;
+    forwardHeadwaySec?: number;
+    passengerLoad?: number;
+    nextStopName?: string;
+    nextStopId?: string;
+    /** ML-predicted ETA to next stop in seconds (from predictions.nextStopEtaSec) */
+    estimatedArrivalSec?: number;
+    /** Scheduled ETA to next stop in seconds (from predictions.nextStopScheduledEtaSec) */
+    scheduledArrivalSec?: number;
   }>;
   selectedRouteId: string | 'ALL';
   maxHoldSec: number;
@@ -102,17 +112,17 @@ export const CpSatOptimizerModal: React.FC<CpSatOptimizerModalProps> = ({
             const busesForCorr = liveBuses
               .filter((b) => b.routeId === r.routeId && b.direction === dir)
               .map((b) => ({
-                bus_id: b.busId,
-                fleet_code: b.fleetCode ?? '',
-                route_id: b.routeId,
-                direction: b.direction,
+                bus_id:                b.busId,
+                fleet_code:            b.fleetCode ?? '',
+                route_id:              b.routeId,
+                direction:             b.direction,
                 scheduled_headway_sec: b.scheduledHeadwaySec ?? 300,
-                current_headway_sec: b.forwardHeadwaySec ?? 300,
-                scheduled_arrival_sec: 0,
-                estimated_arrival_sec: 0,
-                passenger_load: b.passengerLoad ?? 0,
+                current_headway_sec:   b.forwardHeadwaySec ?? 300,
+                estimated_arrival_sec: b.estimatedArrivalSec ?? 0,
+                scheduled_arrival_sec: b.scheduledArrivalSec ?? 0,
+                passenger_load:        b.passengerLoad ?? 0,
                 waiting_passengers: 0,
-                next_stop_id: b.nextStopId ?? '',
+                next_stop_id:   b.nextStopId ?? '',
                 next_stop_name: b.nextStopName ?? '',
               }));
             // No buses in this direction right now — skip to avoid 400
@@ -163,17 +173,17 @@ export const CpSatOptimizerModal: React.FC<CpSatOptimizerModalProps> = ({
             const busesForCorr = liveBuses
               .filter((b) => b.routeId === routeScope && b.direction === dir)
               .map((b) => ({
-                bus_id: b.busId,
-                fleet_code: b.fleetCode ?? '',
-                route_id: b.routeId,
-                direction: b.direction,
+                bus_id:                b.busId,
+                fleet_code:            b.fleetCode ?? '',
+                route_id:              b.routeId,
+                direction:             b.direction,
                 scheduled_headway_sec: b.scheduledHeadwaySec ?? 300,
-                current_headway_sec: b.forwardHeadwaySec ?? 300,
-                scheduled_arrival_sec: 0,
-                estimated_arrival_sec: 0,
-                passenger_load: b.passengerLoad ?? 0,
+                current_headway_sec:   b.forwardHeadwaySec ?? 300,
+                estimated_arrival_sec: b.estimatedArrivalSec ?? 0,
+                scheduled_arrival_sec: b.scheduledArrivalSec ?? 0,
+                passenger_load:        b.passengerLoad ?? 0,
                 waiting_passengers: 0,
-                next_stop_id: b.nextStopId ?? '',
+                next_stop_id:   b.nextStopId ?? '',
                 next_stop_name: b.nextStopName ?? '',
               }));
             // Skip directions that have no live buses — they would return 400

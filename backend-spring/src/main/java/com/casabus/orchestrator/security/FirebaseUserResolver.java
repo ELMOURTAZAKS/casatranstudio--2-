@@ -54,10 +54,14 @@ public class FirebaseUserResolver {
             }
         }
 
-        OperatorRole role = OperatorRole.from(user.getRole())
+        String roleStr = user.getRole();
+        if (roleStr == null || roleStr.isBlank()) {
+            throw new UnresolvedOperatorException(
+                    "Persisted record for uid '" + uid + "' has no role assigned");
+        }
+        OperatorRole role = OperatorRole.from(roleStr)
                 .orElseThrow(() -> new UnresolvedOperatorException(
-                        "Persisted record for uid '" + uid + "' has unrecognized role '"
-                                + user.getRole() + "'"));
+                        "Persisted record for uid '" + uid + "' has unrecognized role '" + roleStr + "'"));
 
         String email = tokenEmail != null && !tokenEmail.isBlank()
                 ? tokenEmail : nullToEmpty(user.getEmail());
@@ -73,7 +77,14 @@ public class FirebaseUserResolver {
             fresh.setRole("DISPATCHER");
             fresh.setLastLoginAt(Instant.now());
             try {
-                return userRepository.save(fresh);
+                UserEntity saved = userRepository.save(fresh);
+                if (saved == null) {
+                    throw new UnresolvedOperatorException(
+                            "No persisted users record exists for verified Firebase uid '" + uid + "'");
+                }
+                return saved;
+            } catch (UnresolvedOperatorException e) {
+                throw e;
             } catch (DataIntegrityViolationException e) {
                 // Race condition: another request inserted first — just load it.
                 return userRepository.findByUid(uid)

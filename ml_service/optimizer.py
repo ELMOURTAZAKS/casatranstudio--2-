@@ -114,6 +114,7 @@ def solve_holding_optimization(
 
     sorted_buses = sorted(buses, key=lambda b: int(b["estimated_arrival_sec"]))
     decisions: list[dict[str, Any]] = []
+    used_cpsat = False
 
     if has_ortools and len(sorted_buses) > 1:
         model = cp_model.CpModel()
@@ -153,6 +154,7 @@ def solve_holding_optimization(
         status = solver.Solve(model)
 
         if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            used_cpsat = True
             for i, b in enumerate(sorted_buses):
                 h_val = int(solver.Value(holds[i]))
                 d_val = int(solver.Value(departures[i]))
@@ -216,7 +218,7 @@ def solve_holding_optimization(
 
     return {
         "status": "OPTIMIZED",
-        "solver": "OR_TOOLS_CP_SAT" if has_ortools else "HEURISTIC_FALLBACK",
+        "solver": "OR_TOOLS_CP_SAT" if used_cpsat else "HEURISTIC_FALLBACK",
         "corridor_id": corridor_id,
         "solver_time_ms": round((time.time() - start_time) * 1000, 2),
         "decisions": decisions,
