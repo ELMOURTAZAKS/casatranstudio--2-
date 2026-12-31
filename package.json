@@ -10,7 +10,11 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "check:api": "node scripts/check-api-paths.mjs"
+    "check:api": "node scripts/check-api-paths.mjs",
+    "test": "npm run test:vitest && npm run test:node",
+    "test:vitest": "vitest run",
+    "test:node": "node --import tsx --test src/server/planningOptimizer.test.ts src/server/simulatorTokenMiddleware.test.ts src/server/vehicleBlocking.test.ts scripts/check-api-paths.test.mjs",
+    "smoke:runtime": "node scripts/smoke-phase1.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -24,9 +28,9 @@
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "express": "^4.21.2",
-    "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
     "jszip": "^3.10.2",
+    "keycloak-js": "26.2.5",
     "lucide-react": "^0.546.0",
     "mongodb": "^8.0.0",
     "motion": "^12.23.24",
